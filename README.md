@@ -1,180 +1,102 @@
-<h3 align="center">😻 In-App Subscriptions Made Easy 😻</h3>
-<h4 align="center">🕸️ For the web 🕸️</h4>
+# @revenuecat/purchases-js
 
-RevenueCat is a powerful, reliable, and free to use in-app purchase server with cross-platform support.
-This repository includes all you need to manage your subscriptions on your website or web app using RevenueCat.
+The RevenueCat SDK for the web. Sell subscriptions and other purchases in your web app through RevenueCat Billing, Stripe Billing, or Paddle Billing.
 
-Sign up to [get started for free](https://app.revenuecat.com/signup).
+[![npm version](https://img.shields.io/npm/v/@revenuecat/purchases-js.svg)](https://www.npmjs.com/package/@revenuecat/purchases-js) [![License: MIT](https://img.shields.io/npm/l/@revenuecat/purchases-js.svg)](https://github.com/RevenueCat/purchases-js/blob/main/LICENSE)
 
-# Prerequisites
+[Docs](https://www.revenuecat.com/docs/web/overview?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js) · [Install guide](https://www.revenuecat.com/docs/getting-started/installation/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js) · [SDK reference](https://revenuecat.github.io/purchases-js-docs/) · [Changelog](https://github.com/RevenueCat/purchases-js/releases)
 
-Login @ [app.revenuecat.com](https://app.revenuecat.com)
+## Requirements
 
-- Connect your Stripe account if you haven't already (More payment gateways are coming soon)
-- Create a Project (if you haven't already)
-- Add a new Web Billing app
-- Get the sandbox API key or production API key (depending on the environment)
-- Create some products for the Web Billing App
-- Create an offering and add packages with Web Billing products
-- Create the entitlements you need in your app and link them to the Web Billing products
+The SDK runs in modern browsers.
 
-# Installation
+The npm package ships ESM (`import`) and UMD (`require` and script tags) builds, with TypeScript type definitions.
 
-- Add the library to your project's dependencies
-  - npm
-    ```
-    npm install --save @revenuecat/purchases-js
-    ```
-  - yarn
-    ```
-    yarn add --save @revenuecat/purchases-js
-    ```
+## Installation
 
-# Usage
+Install the package from npm:
 
-See the [RevenueCat docs](https://www.revenuecat.com/docs/web/web-billing) and the [SDK Reference](https://revenuecat.github.io/purchases-js-docs).
-
-# Development
-
-## Install the library in a local project
-
-- Clone the repository
-- Install dependencies
-- Build the library
-
-```bash
-pnpm install
-pnpm run build:dev
+```shell
+npm install --save @revenuecat/purchases-js
 ```
 
-For automatic rebuilds of the web entry point during development, run:
+- yarn: `yarn add @revenuecat/purchases-js`. See the [install guide](https://www.revenuecat.com/docs/getting-started/installation/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js).
+- Script tag from unpkg (`https://unpkg.com/@revenuecat/purchases-js`), for testing: call methods on `Purchases.Purchases`, for example `Purchases.Purchases.configure()`. See the [installation note](https://www.revenuecat.com/docs/web/web-billing/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js#installation).
 
-```bash
-pnpm run build:dev-watch
+| Package                                                                                                                                                               | What it's for                                                         | When you need it                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `@revenuecat/purchases-js`                                                                                                                                            | Purchases, Paywalls, entitlements, and subscription status on the web | Web apps                                                              |
+| [`@revenuecat/purchases-js-vega`](https://www.revenuecat.com/docs/getting-started/installation/vega?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js) | Amazon Appstore purchases on Vega OS. Public beta                     | You build a Vega OS app. Use it instead of `@revenuecat/purchases-js` |
+
+## Quick start
+
+Before you start, create a RevenueCat project and either a web config for RevenueCat Billing, Stripe Billing, or Paddle Billing, or a Test Store. Then add products, an Offering, and an entitlement. See [setting up the Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js#general-setup).
+
+Configure the SDK once with your public API key (a sandbox or Test Store key while you test) and the user's App User ID from your own authentication system:
+
+```ts
+import { Purchases } from "@revenuecat/purchases-js";
+
+const appUserId = authentication.getAppUserId(); // Replace with your own authentication system
+const purchases = Purchases.configure({
+  apiKey: WEB_BILLING_PUBLIC_API_KEY,
+  appUserId: appUserId,
+});
 ```
 
-`build:dev-watch` is web-only. It preserves the Vega artifacts produced by
-`build:dev`, but does not rebuild them; rerun `pnpm run build:dev` after
-changing code used by the Vega entry point.
+For anonymous purchases, pass `Purchases.generateRevenueCatAnonymousAppUserId()` as the App User ID and turn on [Redemption Links](https://www.revenuecat.com/docs/web/redemption-links?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js) in the dashboard.
 
-To avoid publishing the package you can use pnpm's link feature:
+Check whether the user has an active entitlement before you show a paywall:
 
-1. In the purchases-js directory, register the package:
-
-```bash
-pnpm link
+```ts
+const customerInfo = await Purchases.getSharedInstance().getCustomerInfo();
+if ("gold_entitlement" in customerInfo.entitlements.active) {
+  // Grant user access to the entitlement "gold_entitlement"
+  grantEntitlementAccess();
+}
 ```
 
-2. In your testing project, link to the registered package:
+## What's included
 
-```bash
-pnpm link "@revenuecat/purchases-js"
-```
+- [Paywalls](https://www.revenuecat.com/docs/web/paywalls?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): build paywalls in the dashboard, then call `presentPaywall()` to render one in an element on your page and handle checkout.
+- [Express checkout](https://www.revenuecat.com/docs/tools/paywalls/creating-paywalls/components?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js#express-checkout): add an Apple Pay or Google Pay button to a RevenueCat Billing paywall. Which one appears depends on the user's device and browser.
+- [Placements](https://www.revenuecat.com/docs/tools/targeting/placements?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): serve a different Offering at each paywall location in your app.
+- [Custom paywall impressions](https://www.revenuecat.com/docs/getting-started/tracking-custom-paywall-impressions?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): call `trackCustomPaywallImpression()` when users see a paywall you built yourself.
+- [Test Store](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): test purchases before you connect a billing engine.
+- [In-app currency](https://www.revenuecat.com/docs/offerings/in-app-currency?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): read the current Customer's in-app currency balances.
+- [Redemption Links](https://www.revenuecat.com/docs/web/redemption-links?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): after an anonymous purchase, the SDK returns a one-time link in `redemptionInfo` for you to show, so users can unlock the purchase in your mobile app.
+- [Customer Portal](https://www.revenuecat.com/docs/web/web-billing/customer-portal?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): a no-code page that comes with RevenueCat Billing, where users cancel a subscription, update their payment method, and download receipts. Users open it from the link in each email RevenueCat Billing sends them.
 
-> **Note:** Any changes you make to the library will be automatically reflected in your testing project after running `pnpm run build:dev` or `pnpm run build`.
+## Documentation
 
-### Using a local `@revenuecat/purchases-ui-js`
+- [Install guide](https://www.revenuecat.com/docs/getting-started/installation/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): npm and yarn install commands.
+- [Web SDK guide](https://www.revenuecat.com/docs/web/web-billing/web-sdk?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): billing engine setup, configuration, identified and anonymous Customers, entitlement checks, Offerings, and purchases.
+- [RevenueCat Web overview](https://www.revenuecat.com/docs/web/overview?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): the three billing engines and other ways to sell on the web, such as Web Purchase Links.
+- [Testing web purchases](https://www.revenuecat.com/docs/web/web-billing/testing?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): sandbox testing for RevenueCat Billing, Stripe Billing, and Paddle Billing.
+- [Vega OS install guide](https://www.revenuecat.com/docs/getting-started/installation/vega?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): install and configure `@revenuecat/purchases-js-vega` (public beta).
+- [SDK reference](https://revenuecat.github.io/purchases-js-docs/): every public class and method in `@revenuecat/purchases-js`.
 
-When you need to iterate on both `purchases-js` and `purchases-ui-js` together, you can point this repo at a sibling checkout using a `pnpm-workspace.yaml` override (instead of manually editing `package.json`).
+## Using an AI coding agent
 
-1. Place the two repos side by side, for example:
+Your agent's training data is likely older than the current version of this SDK. Point it at current sources:
 
-```
-Developer/
-  purchases-js/
-  purchases-ui-js/
-```
+- [llms.txt](https://www.revenuecat.com/docs/llms.txt?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): an index of the docs. Add `.md` to any docs URL for a Markdown version.
+- [RevenueCat MCP server](https://www.revenuecat.com/docs/tools/mcp?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js): lets your agent read and change your RevenueCat project configuration.
+- [AI Toolkit](https://github.com/RevenueCat/ai-toolkit): installs RevenueCat skills and the MCP server in one step.
+- [Releases](https://github.com/RevenueCat/purchases-js/releases): check the latest version before adding the dependency.
 
-2. In `purchases-js`, create or edit `pnpm-workspace.yaml` and add:
+## Getting help
 
-```yaml
-overrides:
-  "@revenuecat/purchases-ui-js": "link:../purchases-ui-js"
-```
+- Bugs: open an issue in [this repo](https://github.com/RevenueCat/purchases-js/issues).
+- Account or configuration questions: [RevenueCat Support](https://www.revenuecat.com/docs/revenuecat-support/support-first-steps?utm_source=github&utm_medium=sdk_readme&utm_content=purchases-js).
+- Discussion: [RevenueCat Community](https://community.revenuecat.com/).
 
-Use the **scoped** package name (`@revenuecat/purchases-ui-js`). A key like `purchases-ui-js` will not apply the override.
+## Contributing
 
-3. Reinstall dependencies from the `purchases-js` root:
+This repository is published from the `main` branch and release tags of RevenueCat's internal development repository. Issues are tracked here. Pull requests are welcome: a maintainer reviews them here and brings accepted changes into the internal repository, so they can't be merged directly.
 
-```bash
-pnpm install
-```
+See the [contributing guide](https://github.com/RevenueCat/purchases-js/blob/main/DEVELOPMENT.md).
 
-4. Verify the override resolved:
+## License
 
-```bash
-pnpm why @revenuecat/purchases-ui-js
-```
-
-You should see `link:../purchases-ui-js`.
-
-5. Build the UI package when you change it (from `purchases-ui-js`), then rebuild or run dev builds in `purchases-js` as needed.
-
-#### Reverting
-
-Remove the override from `pnpm-workspace.yaml` and run `pnpm install` again to return to the published `@revenuecat/purchases-ui-js` version.
-
-## Running Storybook
-
-```bash
-pnpm run storybook
-```
-
-### Environment Setup for Purchase Stories
-
-> **Note:** This setup is only required if you need to test Storybook stories involving the `payment-entry` page.
-
-To run these specific stories, you'll need to set up some environment variables. There are two options:
-
-### Option 1: Internal Teams
-
-Internal team members can find the required environment variables in 1Password.
-
-### Option 2: Setup Manually
-
-1. Create a test account in Stripe
-2. Create a `.env.development.local` file and set the following variables:
-
-```bash
-VITE_STORYBOOK_PUBLISHABLE_API_KEY="pk_test_1234567890"
-VITE_STORYBOOK_ACCOUNT_ID="acct_1234567890"
-```
-
-## Running tests
-
-```bash
-pnpm run test
-```
-
-## Running linters
-
-```bash
-pnpm run test:typecheck
-pnpm run svelte-check
-pnpm run format:check
-pnpm run lint
-```
-
-## Running E2E tests
-
-Please check the Demo app readme [here](./examples/webbilling-demo/README.md#e2e-tests)
-
-## Update API specs
-
-```bash
-pnpm run extract-api
-```
-
-This will update the files in `api-report` and `vega/api-report` with the latest public API for both packages.
-If it has uncommitted changes, CI tests will fail. Run this command and commit the changes if
-they are expected.
-
-# Publishing a new version
-
-New versions are automated weekly, but you can also trigger a new release through CircleCI or locally
-following these steps:
-
-- Run `bundle exec fastlane bump` and follow the instructions
-- A PR should be created with the changes and a hold job in CircleCI.
-- Approve the hold job once tests pass. This will create a tag and continue the release in CircleCI
-- Merge the PR once it's been released
+MIT. See [LICENSE](https://github.com/RevenueCat/purchases-js/blob/main/LICENSE).
