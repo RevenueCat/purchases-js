@@ -83,6 +83,8 @@ export type PaddleCheckoutTheme = "light" | "dark";
 export interface PaddleCheckoutTotals {
   currencyCode: string;
   subtotalAmount: number;
+  /** Discount taken off the pre-tax subtotal; 0 when no discount applies. */
+  discountAmount: number;
   taxAmount: number;
   totalAmount: number;
   /** Recurring total (incl. tax) for the next billing period, if subscription. */
@@ -406,6 +408,7 @@ export class PaddleService {
         onCheckoutTotals({
           currencyCode: data.currency_code,
           subtotalAmount: data.totals.subtotal,
+          discountAmount: data.totals.discount,
           taxAmount: data.totals.tax,
           totalAmount: data.totals.total,
           recurringTotalAmount: data.recurring_totals?.total ?? null,

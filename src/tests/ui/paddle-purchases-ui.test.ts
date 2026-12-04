@@ -788,6 +788,7 @@ describe("PaddlePurchasesUI", () => {
           params.onCheckoutTotals?.({
             currencyCode: "USD",
             subtotalAmount: 8.26,
+            discountAmount: 0,
             taxAmount: 1.74,
             totalAmount: 10,
             recurringTotalAmount: 10,
@@ -810,6 +811,52 @@ describe("PaddlePurchasesUI", () => {
       // i.e. when we feed Paddle's calculated totals into the price breakdown.
       await screen.findByText("Total due today");
       expect(document.body).toHaveTextContent("USD 8.26");
+    });
+
+    describe("order summary discount row", () => {
+      const renderWithDiscount = (discountAmount: number) => {
+        const paddleServiceMock = createPaddleServiceMock({
+          inlineCheckoutEnabled: true,
+        });
+        vi.spyOn(paddleServiceMock, "purchase").mockImplementation(
+          async (params) => {
+            params.onCheckoutTotals?.({
+              currencyCode: "USD",
+              subtotalAmount: 8.39,
+              discountAmount,
+              taxAmount: 1.2,
+              totalAmount: 7.49,
+              recurringTotalAmount: null,
+              productName: "Premium",
+              priceName: null,
+            });
+            return new Promise(() => {});
+          },
+        );
+
+        render(PaddlePurchasesUI, {
+          props: {
+            ...baseProps,
+            paddleService: paddleServiceMock,
+          },
+          context: defaultContext,
+        });
+      };
+
+      test("shows the discount so the breakdown adds up to the total", async () => {
+        renderWithDiscount(2.1);
+
+        await screen.findByText("Total due today");
+        expect(screen.getByText("Discount")).toBeInTheDocument();
+        expect(document.body).toHaveTextContent("-USD 2.10");
+      });
+
+      test("hides the discount row when no discount applies", async () => {
+        renderWithDiscount(0);
+
+        await screen.findByText("Total due today");
+        expect(screen.queryByText("Discount")).not.toBeInTheDocument();
+      });
     });
 
     describe("order summary next billing date", () => {
@@ -837,6 +884,7 @@ describe("PaddlePurchasesUI", () => {
             params.onCheckoutTotals?.({
               currencyCode: "USD",
               subtotalAmount: totalAmount,
+              discountAmount: 0,
               taxAmount: 0,
               totalAmount,
               recurringTotalAmount,

@@ -982,7 +982,7 @@ describe("PaddleService", () => {
         name: CheckoutEventNames.CHECKOUT_LOADED,
         data: {
           currency_code: "USD",
-          totals: { subtotal: 8.26, tax: 1.74, total: 10 },
+          totals: { subtotal: 8.26, discount: 0, tax: 1.74, total: 10 },
           recurring_totals: { subtotal: 8.26, tax: 1.74, total: 10 },
           items: [{ price_name: "monthly", product: { name: "Premium" } }],
         },
@@ -991,6 +991,7 @@ describe("PaddleService", () => {
       expect(onCheckoutTotals).toHaveBeenCalledWith({
         currencyCode: "USD",
         subtotalAmount: 8.26,
+        discountAmount: 0,
         taxAmount: 1.74,
         totalAmount: 10,
         recurringTotalAmount: 10,
@@ -1002,13 +1003,14 @@ describe("PaddleService", () => {
         name: CheckoutEventNames.CHECKOUT_UPDATED,
         data: {
           currency_code: "USD",
-          totals: { subtotal: 9.0, tax: 1.9, total: 10.9 },
+          totals: { subtotal: 9.0, discount: 0, tax: 1.9, total: 10.9 },
         },
       } as unknown as PaddleEventData);
 
       expect(onCheckoutTotals).toHaveBeenLastCalledWith({
         currencyCode: "USD",
         subtotalAmount: 9.0,
+        discountAmount: 0,
         taxAmount: 1.9,
         totalAmount: 10.9,
         recurringTotalAmount: null,
@@ -1034,6 +1036,7 @@ describe("PaddleService", () => {
       expect(onCheckoutTotals).toHaveBeenLastCalledWith({
         currencyCode: "USD",
         subtotalAmount: 3.99,
+        discountAmount: 2,
         taxAmount: 0.15,
         totalAmount: 2.14,
         recurringTotalAmount: 2.14,
@@ -1058,6 +1061,7 @@ describe("PaddleService", () => {
       expect(onCheckoutTotals).toHaveBeenLastCalledWith({
         currencyCode: "USD",
         subtotalAmount: 3.99,
+        discountAmount: 0,
         taxAmount: 0.3,
         totalAmount: 4.29,
         recurringTotalAmount: 4.29,

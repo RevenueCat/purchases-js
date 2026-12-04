@@ -153,6 +153,7 @@
   const productName = $derived(totals?.productName ?? productDetails.title);
   const priceName = $derived(totals?.priceName ?? null);
   const hasTax = $derived(!!totals && totals.taxAmount > 0);
+  const hasDiscount = $derived(!!totals && totals.discountAmount > 0);
 
   // Best-effort next billing date for the recurring row: today + the first
   // phase's duration (the intro/trial window when there is one, otherwise the
@@ -223,6 +224,16 @@
         >
         <span>{formatAmount(toMicros(totals.subtotalAmount))}</span>
       </div>
+      {#if hasDiscount}
+        <div class="rcb-paddle-summary-row">
+          <span class="rcb-paddle-summary-muted"
+            >{$translator.translate(
+              LocalizationKeys.PricingTableDiscount,
+            )}</span
+          >
+          <span>-{formatAmount(toMicros(totals.discountAmount))}</span>
+        </div>
+      {/if}
       {#if hasTax}
         <div class="rcb-paddle-summary-row">
           <span class="rcb-paddle-summary-muted"
