@@ -112,8 +112,12 @@
   const formatAmount = (micros: number): string =>
     $translator.formatPrice(micros, currency);
 
-  const periodUnitLabel = $derived(
-    basePeriod ? $translator.translatePeriodUnit(basePeriod.unit) : null,
+  const periodLabel = $derived(
+    !basePeriod
+      ? null
+      : basePeriod.number === 1
+        ? $translator.translatePeriodUnit(basePeriod.unit)
+        : $translator.translatePeriod(basePeriod.number, basePeriod.unit),
   );
   const billedFrequencyLabel = $derived(
     basePeriod
@@ -208,8 +212,8 @@
              phase is over. Today's charge is the headline amount and the
              "Total due today" row. -->
         <span>{formatAmount(recurringMicros ?? totalMicros)}</span>
-        {#if periodUnitLabel}
-          <span class="rcb-paddle-summary-muted">/ {periodUnitLabel}</span>
+        {#if periodLabel}
+          <span class="rcb-paddle-summary-muted">/ {periodLabel}</span>
         {/if}
       </div>
     </div>

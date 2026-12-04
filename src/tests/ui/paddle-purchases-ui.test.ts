@@ -26,6 +26,8 @@ import {
 } from "../../helpers/purchase-operation-helper";
 import type { ComponentProps } from "svelte";
 import type { BrandingAppearance } from "../../entities/branding";
+import type { SubscriptionOption } from "../../entities/offerings";
+import { PeriodUnit } from "../../helpers/duration-helper";
 
 const eventsTrackerMock = createEventsTrackerMock();
 
@@ -955,6 +957,81 @@ describe("PaddlePurchasesUI", () => {
         // $20.00 rather than today's $3.00 intro total.
         await screen.findByText("Due on August 14, 2026");
         expect(document.body).toHaveTextContent("USD 20.00");
+      });
+
+      describe("product row period", () => {
+        const withBasePeriod = (
+          option: SubscriptionOption,
+          number: number,
+          unit: PeriodUnit,
+        ): SubscriptionOption => ({
+          ...option,
+          base: { ...option.base, period: { number, unit } },
+        });
+
+        const productRowPrice = async () => {
+          await screen.findByText("Total due today");
+          return document.querySelector(".rcb-paddle-summary-product-price");
+        };
+
+        test("keeps the bare unit for a one-unit plan", async () => {
+          renderWithTotals({
+            purchaseOption: subscriptionOption,
+            totalAmount: 20,
+          });
+
+          expect(await productRowPrice()).toHaveTextContent(
+            "USD 20.00 / month",
+          );
+        });
+
+        test("includes the count for a multi-month plan with a trial", async () => {
+          renderWithTotals({
+            purchaseOption: withBasePeriod(
+              subscriptionOptionWithTrial,
+              3,
+              PeriodUnit.Month,
+            ),
+            totalAmount: 0,
+            recurringTotalAmount: 37.99,
+          });
+
+          expect(await productRowPrice()).toHaveTextContent(
+            "USD 37.99 / 3 months",
+          );
+        });
+
+        test("includes the count for a multi-week plan", async () => {
+          renderWithTotals({
+            purchaseOption: withBasePeriod(
+              subscriptionOption,
+              2,
+              PeriodUnit.Week,
+            ),
+            totalAmount: 20,
+          });
+
+          expect(await productRowPrice()).toHaveTextContent(
+            "USD 20.00 / 2 weeks",
+          );
+        });
+
+        test("uses the translated plural for a non-English locale", async () => {
+          renderWithTotals({
+            purchaseOption: withBasePeriod(
+              subscriptionOption,
+              3,
+              PeriodUnit.Month,
+            ),
+            totalAmount: 20,
+            selectedLocale: "de",
+          });
+
+          await screen.findByText(/^Fällig am /);
+          expect(
+            document.querySelector(".rcb-paddle-summary-product-price"),
+          ).toHaveTextContent("/ 3 Monate");
+        });
       });
 
       test("counts from the trial period when the option has a free trial", async () => {
