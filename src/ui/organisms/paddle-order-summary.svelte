@@ -41,9 +41,17 @@
 
   // Card chrome from the branding/appearance config: form background for the
   // cards, primary (buttons) color for the amount. Corner radius is generous to
-  // match the hosted overlay summary.
+  // match the hosted overlay summary. The cards sit inside the product info
+  // panel, so their text colors must also come from the form colors: otherwise
+  // a dark form background inside a light panel renders dark text on a dark card.
   const theme = new Theme(brandingInfo?.appearance ?? null);
-  const cardBackground = theme.formColors.background;
+  const formColors = theme.formColors;
+  const cardStyle = [
+    `--rcb-card-bg: ${formColors.background}`,
+    `--rc-color-grey-text-dark: ${formColors["grey-text-dark"]}`,
+    `--rc-color-grey-text-light: ${formColors["grey-text-light"]}`,
+    `--rc-color-grey-ui-light: ${formColors["grey-ui-light"]}`,
+  ].join("; ");
 
   // Type guard instead of an unchecked `as SubscriptionOption` cast: only
   // subscription options expose `base`, which carries the renewal period.
@@ -182,7 +190,7 @@
   });
 </script>
 
-<div class="rcb-paddle-summary" style="--rcb-card-bg: {cardBackground};">
+<div class="rcb-paddle-summary" style={cardStyle}>
   <!-- Product card -->
   <div class="rcb-paddle-summary-card">
     <div class="rcb-paddle-summary-amount-row">
@@ -279,6 +287,9 @@
 
   .rcb-paddle-summary-card {
     background: var(--rcb-card-bg);
+    /* Re-resolve against the card-scoped variables: the inherited `color` was
+       already computed from the product info panel's variables. */
+    color: var(--rc-color-grey-text-dark);
     border-radius: 16px;
     padding: 28px;
     display: flex;
