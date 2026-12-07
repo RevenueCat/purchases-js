@@ -62,7 +62,7 @@
     "@paddle/paddle-js": "^1.6.4",
     "@payrails/web-sdk": "^6.11.0",
     "@revenuecat/esconfig": "0.4.0",
-    "@revenuecat/purchases-ui-js": "4.20.1",
+    "@revenuecat/purchases-ui-js": "4.22.0",
     "@storybook/addon-docs": "^9.1.21",
     "@storybook/addon-links": "^9.1.21",
     "@storybook/addon-svelte-csf": "^5.0.6",

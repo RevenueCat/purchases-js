@@ -179,8 +179,8 @@ importers:
         specifier: 0.4.0
         version: 0.4.0(eslint-plugin-storybook@10.6.7(eslint@8.57.1(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.2))(oxlint-tsgolint@7.0.2007)(oxlint@1.94.0(oxlint-tsgolint@7.0.2007))(typescript@5.8.2)
       '@revenuecat/purchases-ui-js':
-        specifier: 4.20.1
-        version: 4.20.1(svelte@5.46.4)
+        specifier: 4.22.0
+        version: 4.22.0(svelte@5.46.4)
       '@storybook/addon-docs':
         specifier: ^9.1.21
         version: 9.1.21(@types/react@19.0.10)(storybook@9.1.21(@testing-library/dom@10.4.0)(msw@2.7.0(@types/node@22.10.5)(typescript@5.8.2))(prettier@3.4.2)(supports-color@8.1.1)(vite@6.4.6(@types/node@22.10.5)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))
@@ -1886,8 +1886,8 @@ packages:
       eslint-plugin-testing-library:
         optional: true
 
-  '@revenuecat/purchases-ui-js@4.20.1':
-    resolution: {integrity: sha512-LJWG2eY68Nk0OCvpkdlkfFPHaWm4tvtVK2MDS2whTFoL4q9NNOUdmNuej1r19qFAgjARsnsqvnHd+0kUxsizzg==}
+  '@revenuecat/purchases-ui-js@4.22.0':
+    resolution: {integrity: sha512-UxpZkjW44Ix0FfFYoNW31/OQeI5bKxwM8flGrbo6I2dIjoI6sCx/zXT68jr5nNdaoYOAQbngagc3bBzw8xqcew==}
     engines: {node: ^22.18 || ^24.11 || ^26.13}
     peerDependencies:
       svelte: ^5.46.4
@@ -7400,7 +7400,7 @@ snapshots:
     optionalDependencies:
       eslint-plugin-storybook: 10.6.7(eslint@8.57.1(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.2)
 
-  '@revenuecat/purchases-ui-js@4.20.1(svelte@5.46.4)':
+  '@revenuecat/purchases-ui-js@4.22.0(svelte@5.46.4)':
     dependencies:
       '@revenuecat/workflow-web-components-sdk': 0.1.10
       qrcode: 1.5.4
