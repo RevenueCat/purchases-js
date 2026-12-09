@@ -2727,4 +2727,88 @@ describe("getWorkflowById request", () => {
       ),
     );
   });
+
+  describe("with glass_effect stacks", () => {
+    // Liquid Glass is iOS-only. Web must accept a workflow whose screens have
+    // glass_effect stacks and pass it on unchanged; purchases-ui-js draws the
+    // stacks without it.
+    const cardStack = {
+      type: "stack",
+      id: "card",
+      name: "Card",
+      components: [],
+      background_color: { light: { type: "alias", value: "primary" } },
+      border: {
+        color: { light: { type: "alias", value: "secondary" } },
+        width: 2,
+      },
+      shadow: {
+        color: { light: { type: "alias", value: "tertiary" } },
+        radius: 8,
+        x: 1,
+        y: 2,
+      },
+      glass_effect: {
+        style: "regular",
+        tint: {
+          light: { type: "hex", value: "#FF000080" },
+          dark: { type: "alias", value: "primary" },
+        },
+      },
+      overrides: [
+        {
+          conditions: [{ type: "selected" }],
+          properties: {
+            border: {
+              color: { light: { type: "alias", value: "primary" } },
+              width: 4,
+            },
+            glass_effect: { style: "clear", tint: null },
+          },
+        },
+      ],
+    };
+    const glassWorkflowResponse = {
+      ...workflowDataResponse,
+      screens: {
+        screen_welcome: {
+          ...workflowDataResponse.screens.screen_welcome,
+          components_config: {
+            base: {
+              stack: {
+                type: "stack",
+                id: "root",
+                components: [cardStack],
+                glass_effect: { style: "clear" },
+              },
+            },
+          },
+        },
+      },
+    };
+
+    test("returns an inline workflow unchanged", async () => {
+      setWorkflowByIdResponse(
+        HttpResponse.json({ action: "inline", data: glassWorkflowResponse }),
+      );
+
+      const result = await backend.getWorkflowById(APP_USER_ID, WORKFLOW_ID);
+
+      expect(result).toStrictEqual(glassWorkflowResponse);
+    });
+
+    test("returns a CDN workflow unchanged", async () => {
+      const cdnUrl = "https://cdn.example.com/workflow-glass.json";
+      setWorkflowByIdResponse(
+        HttpResponse.json({ action: "use_cdn", url: cdnUrl }),
+      );
+      server.use(
+        http.get(cdnUrl, () => HttpResponse.json(glassWorkflowResponse)),
+      );
+
+      const result = await backend.getWorkflowById(APP_USER_ID, WORKFLOW_ID);
+
+      expect(result).toStrictEqual(glassWorkflowResponse);
+    });
+  });
 });
