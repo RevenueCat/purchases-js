@@ -35,6 +35,7 @@ export enum ErrorCode {
   SignatureVerificationError = 36,
   InvalidEmailError = 38,
   TestStoreSimulatedPurchaseError = 42,
+  ItemNotPurchasedError = 43,
 }
 
 // This is the message shown to developers. It is not intended to be displayed to end customers.
@@ -98,5 +99,7 @@ export function getPublicMessage(errorCode: ErrorCode): string {
       return "Email is not valid. Please provide a valid email address.";
     case ErrorCode.TestStoreSimulatedPurchaseError:
       return "Purchase failure simulated successfully in Test Store.";
+    case ErrorCode.ItemNotPurchasedError:
+      return "The subscriber has not purchased the provided item.";
   }
 }

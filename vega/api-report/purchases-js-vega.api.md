@@ -116,6 +116,8 @@ export enum ErrorCode {
     // (undocumented)
     InvalidSubscriberAttributesError = 21,
     // (undocumented)
+    ItemNotPurchasedError = 43,
+    // (undocumented)
     LogOutWithAnonymousUserError = 22,
     // (undocumented)
     MissingReceiptFileError = 9,
