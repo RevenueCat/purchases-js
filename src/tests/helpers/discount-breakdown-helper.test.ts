@@ -162,6 +162,137 @@ describe("resolveDiscountBreakdown", () => {
     expect(result?.label).toBe("Holiday Sale (10% off for 3 months)");
   });
 
+  describe("fixed-amount discounts", () => {
+    const fixedAmountDiscount: DiscountPhase = {
+      ...purchaseOptionDiscount,
+      name: "Spring Sale",
+      discountType: "fixed_amount",
+      percentage: null,
+      fixedAmount: {
+        amount: 2,
+        amountMicros: 2_000_000,
+        currency: "USD",
+        formattedPrice: "$2.00",
+      },
+      price: {
+        amount: 7.9,
+        amountMicros: 7_900_000,
+        currency: "USD",
+        formattedPrice: "$7.90",
+      },
+    };
+
+    test("omits the suffix for purchaseOptionDiscount", () => {
+      const result = resolveDiscountBreakdown({
+        priceBreakdown: baseBreakdown,
+        purchaseOptionDiscount: fixedAmountDiscount,
+        fullPriceMicros: 9_900_000,
+        basePeriod: { number: 1, unit: PeriodUnit.Month },
+        translator,
+        fallbackDiscountName: fallback,
+      });
+
+      expect(result).toEqual({
+        discountAmountInMicros: 2_000_000,
+        displayName: "Spring Sale",
+        suffix: null,
+        label: "Spring Sale",
+      });
+    });
+
+    test("returns amount and duration for a time_window purchaseOptionDiscount", () => {
+      const result = resolveDiscountBreakdown({
+        priceBreakdown: baseBreakdown,
+        purchaseOptionDiscount: {
+          ...fixedAmountDiscount,
+          durationMode: "time_window",
+          timeWindow: "P3M",
+        },
+        fullPriceMicros: 9_900_000,
+        basePeriod: { number: 1, unit: PeriodUnit.Month },
+        translator,
+        fallbackDiscountName: fallback,
+      });
+
+      expect(result?.suffix).toBe("$2.00 off for 3 months");
+      expect(result?.label).toBe("Spring Sale ($2.00 off for 3 months)");
+    });
+
+    test("omits the suffix when the time_window is a single billing period", () => {
+      const result = resolveDiscountBreakdown({
+        priceBreakdown: baseBreakdown,
+        purchaseOptionDiscount: {
+          ...fixedAmountDiscount,
+          durationMode: "time_window",
+          timeWindow: "P1M",
+        },
+        fullPriceMicros: 9_900_000,
+        basePeriod: { number: 1, unit: PeriodUnit.Month },
+        translator,
+        fallbackDiscountName: fallback,
+      });
+
+      expect(result?.suffix).toBeNull();
+      expect(result?.label).toBe("Spring Sale");
+    });
+
+    test("omits the suffix for promoCodeDiscount", () => {
+      const result = resolveDiscountBreakdown({
+        priceBreakdown: {
+          ...baseBreakdown,
+          appliedDiscounts: [
+            {
+              identifier: "spring",
+              displayName: "Spring Sale",
+              discountedAmountInMicros: 2_000_000,
+              percentage: null,
+              discountCode: "SPRING",
+            },
+          ],
+        },
+        purchaseOptionDiscount: null,
+        fullPriceMicros: 9_900_000,
+        basePeriod: { number: 1, unit: PeriodUnit.Month },
+        translator,
+        fallbackDiscountName: fallback,
+      });
+
+      expect(result).toEqual({
+        discountAmountInMicros: 2_000_000,
+        displayName: "Spring Sale",
+        suffix: null,
+        label: "Spring Sale",
+      });
+    });
+
+    test("returns amount and duration for a time_window promoCodeDiscount", () => {
+      const result = resolveDiscountBreakdown({
+        priceBreakdown: {
+          ...baseBreakdown,
+          appliedDiscounts: [
+            {
+              identifier: "spring",
+              displayName: "Spring Sale",
+              discountedAmountInMicros: 2_000_000,
+              percentage: null,
+              discountCode: "SPRING",
+              durationMode: "time_window",
+              timeWindow: "P3M",
+            },
+          ],
+        },
+        purchaseOptionDiscount: null,
+        fullPriceMicros: 9_900_000,
+        basePeriod: { number: 1, unit: PeriodUnit.Month },
+        translator,
+        fallbackDiscountName: fallback,
+      });
+
+      expect(result?.suffix).toBe("$2.00 off for 3 months");
+      expect(result?.label).toBe("Spring Sale ($2.00 off for 3 months)");
+    });
+  });
+
   test("returns null when there is no discount", () => {
     expect(
       resolveDiscountBreakdown({

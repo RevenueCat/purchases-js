@@ -12,6 +12,7 @@
     subscriptionOptionWithDiscount,
     subscriptionOptionWithDiscountOneTime,
     subscriptionOptionWithDiscountForever,
+    subscriptionOptionWithFixedAmountTimeWindowDiscount,
     subscriptionOptionWithTrial,
     subscriptionOptionWithYearlyBillingAndSixMonthDiscount,
   } from "../fixtures";
@@ -171,6 +172,15 @@
   args={discountStoryArgs(
     subscriptionOptionWithDiscountForever,
     getPriceBreakdownTaxDisabled(subscriptionOptionWithDiscountForever),
+  )}
+/>
+<Story
+  name="Disabled Tax Fixed Amount Discount"
+  args={discountStoryArgs(
+    subscriptionOptionWithFixedAmountTimeWindowDiscount,
+    getPriceBreakdownTaxDisabled(
+      subscriptionOptionWithFixedAmountTimeWindowDiscount,
+    ),
   )}
 />
 <Story

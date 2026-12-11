@@ -171,6 +171,24 @@ const discountForever: DiscountPhase = {
   fixedAmount: null,
 };
 
+const discountFixedAmountOneTime: DiscountPhase = {
+  ...discountOneTime,
+  price: getPrice(790),
+  name: "Spring Sale",
+  discountType: "fixed_amount",
+  percentage: null,
+  fixedAmount: getPrice(200),
+};
+
+const discountFixedAmountTimeWindow: DiscountPhase = {
+  ...discountTimeWindow,
+  price: getPrice(790),
+  name: "Spring Sale",
+  discountType: "fixed_amount",
+  percentage: null,
+  fixedAmount: getPrice(200),
+};
+
 /**
  * Non-subscription fixtures
  */
@@ -208,7 +226,7 @@ export const nonSubscriptionOptionWithFixedAmountDiscount =
   createNonSubscriptionOption({
     id: "nonsub_option_id_fixed_amount_discount",
     priceId: "nonsub_price_fixed_amount_discount",
-    discount: discountOneTime,
+    discount: discountFixedAmountOneTime,
   });
 
 export const nonSubscriptionOptionWithTimeWindowDiscount =
@@ -357,7 +375,7 @@ export const subscriptionOptionWithFixedAmountDiscount =
   createSubscriptionOption({
     id: "option_id_discount_one_time_fixed_amount",
     priceId: "price_discount_one_time_fixed_amount",
-    discount: discountOneTime,
+    discount: discountFixedAmountOneTime,
   });
 
 // Discount (Time window)
@@ -405,6 +423,14 @@ export const subscriptionOptionWithDiscountForever = createSubscriptionOption({
   priceId: "price_discount_forever",
   discount: discountForever,
 });
+
+// Fixed-amount discount (Time window)
+export const subscriptionOptionWithFixedAmountTimeWindowDiscount =
+  createSubscriptionOption({
+    id: "option_id_discount_time_window_fixed_amount",
+    priceId: "price_discount_time_window_fixed_amount",
+    discount: discountFixedAmountTimeWindow,
+  });
 
 /**
  * Product fixtures

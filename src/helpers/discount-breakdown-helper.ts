@@ -14,7 +14,12 @@ import { LocalizationKeys } from "../ui/localization/supportedLanguages";
 
 type DiscountSuffixSource = Pick<
   DiscountPhase,
-  "percentage" | "durationMode" | "timeWindow" | "period" | "cycleCount"
+  | "percentage"
+  | "fixedAmount"
+  | "durationMode"
+  | "timeWindow"
+  | "period"
+  | "cycleCount"
 >;
 
 export type ResolvedDiscountBreakdown = {
@@ -38,18 +43,27 @@ function shouldRenderDiscountPeriodSuffix(
   return billingCycleDays > 0 && discountWindowDays > billingCycleDays;
 }
 
-function formatPercentageDiscountSuffix(percentage: number): string {
-  return `${percentage}% off`;
-}
+function formatDiscountSuffix({
+  percentage,
+  fixedAmountOff,
+  discountDuration,
+  basePeriod,
+  translator,
+}: {
+  percentage: number | null | undefined;
+  fixedAmountOff: string | null;
+  discountDuration: Period | null;
+  basePeriod: Period | null | undefined;
+  translator: Translator;
+}): string | null {
+  const amountOff = percentage != null ? `${percentage}%` : fixedAmountOff;
+  if (amountOff == null) {
+    return null;
+  }
 
-function formatTimeWindowDiscountSuffix(
-  percentage: number,
-  discountDuration: Period | null,
-  basePeriod: Period | null | undefined,
-  translator: Translator,
-): string {
   if (!shouldRenderDiscountPeriodSuffix(basePeriod, discountDuration)) {
-    return formatPercentageDiscountSuffix(percentage);
+    // A fixed amount would just repeat the discount amount shown beside the label.
+    return percentage != null ? `${amountOff} off` : null;
   }
 
   const translatedPeriod = translator.translatePeriod(
@@ -57,7 +71,7 @@ function formatTimeWindowDiscountSuffix(
     discountDuration!.unit,
   );
 
-  return `${percentage}% off for ${translatedPeriod}`;
+  return `${amountOff} off for ${translatedPeriod}`;
 }
 
 function getDiscountDurationFromPhase(
@@ -81,73 +95,80 @@ function getDiscountDurationFromPhase(
   return null;
 }
 
+function getPromoDiscountDuration(
+  appliedDiscount: AppliedDiscount,
+  purchaseOptionDiscount: DiscountPhase | null,
+): Period | null {
+  if (
+    appliedDiscount.durationMode === "time_window" &&
+    appliedDiscount.timeWindow
+  ) {
+    return parseISODuration(appliedDiscount.timeWindow);
+  }
+
+  if (purchaseOptionDiscount?.durationMode !== "time_window") {
+    return null;
+  }
+
+  const discountPeriod = purchaseOptionDiscount.period;
+  if (!discountPeriod || purchaseOptionDiscount.cycleCount <= 0) {
+    return null;
+  }
+
+  return {
+    number: discountPeriod.number * purchaseOptionDiscount.cycleCount,
+    unit: discountPeriod.unit,
+  };
+}
+
 function formatDiscountSuffixFromDiscountPhase(
   discount: DiscountSuffixSource,
   basePeriod: Period | null | undefined,
   translator: Translator,
 ): string | null {
-  if (discount.percentage == null) {
-    return null;
-  }
-
-  if (discount.durationMode === "time_window") {
-    return formatTimeWindowDiscountSuffix(
-      discount.percentage,
-      getDiscountDurationFromPhase(discount),
-      basePeriod,
-      translator,
-    );
-  }
-
-  return formatPercentageDiscountSuffix(discount.percentage);
+  return formatDiscountSuffix({
+    percentage: discount.percentage,
+    fixedAmountOff:
+      discount.fixedAmount != null
+        ? translator.formatPrice(
+            discount.fixedAmount.amountMicros,
+            discount.fixedAmount.currency,
+          )
+        : null,
+    discountDuration: getDiscountDurationFromPhase(discount),
+    basePeriod,
+    translator,
+  });
 }
 
 function formatDiscountSuffixForPromo({
   appliedDiscount,
+  currency,
   purchaseOptionDiscount,
   basePeriod,
   translator,
 }: {
   appliedDiscount: AppliedDiscount;
+  currency: string;
   purchaseOptionDiscount: DiscountPhase | null;
   basePeriod: Period | null | undefined;
   translator: Translator;
 }): string | null {
-  const percentage = appliedDiscount.percentage;
-  if (percentage == null) {
-    return null;
-  }
-
-  if (
-    appliedDiscount.durationMode === "time_window" &&
-    appliedDiscount.timeWindow
-  ) {
-    return formatTimeWindowDiscountSuffix(
-      percentage,
-      parseISODuration(appliedDiscount.timeWindow),
-      basePeriod,
-      translator,
-    );
-  }
-
-  if (purchaseOptionDiscount?.durationMode !== "time_window") {
-    return formatPercentageDiscountSuffix(percentage);
-  }
-
-  const discountPeriod = purchaseOptionDiscount.period;
-  if (!discountPeriod || purchaseOptionDiscount.cycleCount <= 0) {
-    return formatPercentageDiscountSuffix(percentage);
-  }
-
-  return formatTimeWindowDiscountSuffix(
-    percentage,
-    {
-      number: discountPeriod.number * purchaseOptionDiscount.cycleCount,
-      unit: discountPeriod.unit,
-    },
+  return formatDiscountSuffix({
+    percentage: appliedDiscount.percentage,
+    // Applied discounts only carry a percentage for percentage-based discounts,
+    // so fixed-amount discounts are described by the amount taken off this charge.
+    fixedAmountOff: translator.formatPrice(
+      appliedDiscount.discountedAmountInMicros,
+      currency,
+    ),
+    discountDuration: getPromoDiscountDuration(
+      appliedDiscount,
+      purchaseOptionDiscount,
+    ),
     basePeriod,
     translator,
-  );
+  });
 }
 
 function formatLabelWithDiscountSuffix(
@@ -194,6 +215,7 @@ export function resolveDiscountBreakdown({
   if (promoCodeDiscount && promoCodeDiscount.discountedAmountInMicros > 0) {
     const suffix = formatDiscountSuffixForPromo({
       appliedDiscount: promoCodeDiscount,
+      currency: priceBreakdown.currency,
       purchaseOptionDiscount,
       basePeriod,
       translator,
