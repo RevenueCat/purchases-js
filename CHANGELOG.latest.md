@@ -1,8 +1,16 @@
 ## RevenueCat SDK
-### 🐞 Bugfixes
-* Paddle summary card contrast via Hernan Meydac Jean (@verlic-rc)
+### ✨ New Features
+* \[WST-1290\] Expose External Checkouts in the Web SDK ([`39853b1`](https://github.com/RevenueCat/purchases-js/commit/39853b1e71fb6925c7dd652a2c8e6f9672cdf49c)) via Nicola Sacco (@nicfix) ([RevenueCat/purchases-js_internal#101](https://github.com/RevenueCat/purchases-js_internal/pull/101))
+* \[WEB-5024\] Fixed amount discounts get correct duration label ([`23f7a6f`](https://github.com/RevenueCat/purchases-js/commit/23f7a6fa98d2642f9057ebbe251fd6902b779d32)) via James O'Donnell (@james-od) ([RevenueCat/purchases-js_internal#103](https://github.com/RevenueCat/purchases-js_internal/pull/103))
 ### 📦 Dependency Updates
-* [AUTOMATIC] purchases-ui-js 4.20.1 => 4.22.0 via RevenueCat Git Bot (@RCGitBot)
+* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.8.0 ([`c295e0b`](https://github.com/RevenueCat/purchases-js/commit/c295e0b4836cc299374eec3cf41392a3255de8cd)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#109](https://github.com/RevenueCat/purchases-js_internal/pull/109))
+* \[RENOVATE\] Update dependency revenuecat to v6.7.0 ([`f9955d1`](https://github.com/RevenueCat/purchases-js/commit/f9955d1e9832cad2a54ab658ad9313ae2f36b101)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#108](https://github.com/RevenueCat/purchases-js_internal/pull/108))
+* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.7.0 ([`59de372`](https://github.com/RevenueCat/purchases-js/commit/59de3729a8ce03a5c12860af930ba6cd6206c5f1)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#107](https://github.com/RevenueCat/purchases-js_internal/pull/107))
+* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.6.0 ([`d957be8`](https://github.com/RevenueCat/purchases-js/commit/d957be8c600df20b4f5539fe9d9a9234b236cc8f)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#92](https://github.com/RevenueCat/purchases-js_internal/pull/92))
+* \[RENOVATE\] Update dependency revenuecat to v6.6.0 ([`727389f`](https://github.com/RevenueCat/purchases-js/commit/727389ffb4d7a82cc1d8d78be01b8988dd467ed5)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#105](https://github.com/RevenueCat/purchases-js_internal/pull/105))
+* \[RENOVATE\] Update dependency revenuecat to v6.5.0 ([`b1fa0af`](https://github.com/RevenueCat/purchases-js/commit/b1fa0afe9993c799d3af2c10f56a49eab9cb6b6b)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#93](https://github.com/RevenueCat/purchases-js_internal/pull/93))
 
 ### 🔄 Other Changes
-* ci: install gems in the update-error-codes job via Álvaro Brey (@AlvaroBrey)
+* ci: link public commits and internal PRs in release notes ([`9791c96`](https://github.com/RevenueCat/purchases-js/commit/9791c96d6db1188035234f8f994a08201be9372a)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-js_internal#106](https://github.com/RevenueCat/purchases-js_internal/pull/106))
+* \[AUTOMATIC\] Update generated error codes ([`a71f472`](https://github.com/RevenueCat/purchases-js/commit/a71f4728bce087053829b9131390c1902d95d3a9)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-js_internal#102](https://github.com/RevenueCat/purchases-js_internal/pull/102))
+* test(paywalls): prove web ignores stack glass_effect ([`6bb3b73`](https://github.com/RevenueCat/purchases-js/commit/6bb3b7387430804a2de58b0f555518843d985c56)) via Tomás Ruiz-López (@truizlop) ([RevenueCat/purchases-js_internal#90](https://github.com/RevenueCat/purchases-js_internal/pull/90))
