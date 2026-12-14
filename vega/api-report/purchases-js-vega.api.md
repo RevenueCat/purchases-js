@@ -161,6 +161,19 @@ export interface ExpressPurchaseButtonUpdater {
 }
 
 // @public
+export type ExternalPurchaseOutcome = {
+    status: "completed";
+    purchaseResult: PurchaseResult;
+} | {
+    status: "pending";
+} | {
+    status: "failed";
+    error: PurchasesError;
+} | {
+    status: "expired";
+};
+
+// @public
 export interface FlagsConfig {
     applePayBrandingLogoEnabled?: boolean;
     autoCollectUTMAsMetadata?: boolean;
@@ -495,12 +508,12 @@ export interface PresentExpressPurchaseButtonParams {
 
 // @public
 export interface PresentPaywallParams {
-    /* Excluded from this release type: externalCheckoutUrl */
-    /* Excluded from this release type: externalCheckoutReturnUrl */
     readonly brandingAppearanceOverride?: Partial<BrandingAppearance>;
     readonly customerEmail?: string;
     readonly customVariables?: CustomVariables;
     readonly discountCode?: string;
+    readonly externalCheckoutReturnUrl?: string;
+    readonly externalCheckoutUrl?: string;
     readonly externalPurchaseTokenId?: string;
     readonly hideBackButtons?: boolean;
     readonly htmlTarget?: HTMLElement;
@@ -591,12 +604,12 @@ export interface PurchaseOption {
 
 // @public
 export interface PurchaseParams {
-    /* Excluded from this release type: externalCheckoutUrl */
-    /* Excluded from this release type: externalCheckoutReturnUrl */
     brandingAppearanceOverride?: Partial<BrandingAppearance>;
     customerEmail?: string;
     defaultLocale?: string;
     discountCode?: string;
+    externalCheckoutReturnUrl?: string;
+    externalCheckoutUrl?: string;
     externalPurchaseTokenId?: string;
     htmlTarget?: HTMLElement;
     metadata?: PurchaseMetadata;
@@ -689,6 +702,7 @@ class Purchases_2 {
     purchase(params: PurchaseParams): Promise<PurchaseResult>;
     // @deprecated
     purchasePackage(rcPackage: Package, customerEmail?: string, htmlTarget?: HTMLElement): Promise<PurchaseResult>;
+    resumeExternalPurchase(params: ResumeExternalPurchaseParams): Promise<ExternalPurchaseOutcome>;
     setAttributes(attributes: {
         [key: string | ReservedCustomerAttribute]: string | null;
     }): Promise<void>;
@@ -703,12 +717,11 @@ class Purchases_2 {
 
 // @public
 export interface PurchasesConfig {
-    /* Excluded from this release type: externalCheckoutUrl */
-    /* Excluded from this release type: externalCheckoutReturnUrl */
-    /* Excluded from this release type: externalCheckoutReturnToken */
     apiKey: string;
     appUserId: string;
     brandingAppearanceOverride?: Partial<BrandingAppearance>;
+    externalCheckoutReturnUrl?: string;
+    externalCheckoutUrl?: string;
     flags?: FlagsConfig;
     httpConfig?: HttpConfig;
     /* Excluded from this release type: subscriberToken */
@@ -798,6 +811,12 @@ export enum ReservedCustomerAttribute {
 export interface RestorePurchasesResult {
     // (undocumented)
     customerInfo: CustomerInfo;
+}
+
+// @public
+export interface ResumeExternalPurchaseParams {
+    checkoutToken: string;
+    waitTimeoutMs?: number;
 }
 
 // @public

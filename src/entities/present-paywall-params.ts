@@ -16,13 +16,11 @@ export type { CompleteWorkflowNavigateArgs };
 export interface PresentPaywallParams {
   /**
    * Overrides the configured merchant checkout endpoint for purchases from this paywall.
-   * @internal
    */
   readonly externalCheckoutUrl?: string;
 
   /**
    * Overrides the configured return page for purchases from this paywall.
-   * @internal
    */
   readonly externalCheckoutReturnUrl?: string;
 
