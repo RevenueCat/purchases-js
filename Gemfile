@@ -3,4 +3,4 @@ source "https://rubygems.org"
 gem 'fastlane'
 gem 'danger'
 
-eval_gemfile("fastlane/Pluginfile")
+gem "fastlane-plugin-revenuecat_internal", git: "https://github.com/RevenueCat/fastlane-plugin-revenuecat_internal", tag: "v0.8.0"

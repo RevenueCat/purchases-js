@@ -7,7 +7,7 @@ files_with_version_number = {
 files_to_update_on_latest_stable_releases = {
   './scripts/docs/index.html' => ['purchases-js-docs/{x}/']
 }
-internal_repo_name = 'purchases-js_internal'
+internal_repo_name = current_repo_name
 public_repo_name = 'purchases-js'
 PURCHASES_UI_JS_PACKAGE = '@revenuecat/purchases-ui-js'
 changelog_latest_path = './CHANGELOG.latest.md'
