@@ -61,11 +61,23 @@ export type TaxCustomerDetails = {
 };
 
 export class StripeService {
+  // Error codes the Payment Element renders in the form. Most `card_declined`
+  // decline codes are not drawn inline, so only the list below stays in the
+  // form. Checkout shows its error modal for every other card decline.
   private static FORM_VALIDATED_CARD_ERROR_CODES = [
-    "card_declined",
     "expired_card",
     "incorrect_cvc",
     "incorrect_number",
+  ];
+
+  private static ELEMENT_INLINE_DECLINE_CODES = [
+    "card_not_supported",
+    "card_velocity_exceeded",
+    "fraudulent",
+    "generic_decline",
+    "insufficient_funds",
+    "lost_card",
+    "stolen_card",
   ];
 
   /**
@@ -260,14 +272,15 @@ export class StripeService {
   }
 
   static isStripeHandledFormError(error: StripeError) {
-    const isValidationError = error.type === "validation_error";
+    if (error.type === "validation_error") return true;
+    if (error.type !== "card_error" || !error.code) return false;
+    if (this.FORM_VALIDATED_CARD_ERROR_CODES.includes(error.code)) return true;
 
-    const isCardError =
-      error.type === "card_error" &&
-      error.code &&
-      this.FORM_VALIDATED_CARD_ERROR_CODES.includes(error.code);
-
-    return isValidationError || isCardError;
+    return (
+      error.code === "card_declined" &&
+      !!error.decline_code &&
+      this.ELEMENT_INLINE_DECLINE_CODES.includes(error.decline_code)
+    );
   }
 
   static createPaymentElement(

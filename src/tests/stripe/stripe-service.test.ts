@@ -274,9 +274,18 @@ describe("StripeService", () => {
       expect(StripeService.isStripeHandledFormError(error)).toBe(true);
     });
 
-    test("returns true for handled card error codes", () => {
+    test("returns true for errors the Payment Element shows inline", () => {
       const handledErrors = [
-        { type: "card_error", code: "card_declined" },
+        {
+          type: "card_error",
+          code: "card_declined",
+          decline_code: "generic_decline",
+        },
+        {
+          type: "card_error",
+          code: "card_declined",
+          decline_code: "card_not_supported",
+        },
         { type: "card_error", code: "expired_card" },
         { type: "card_error", code: "incorrect_cvc" },
         { type: "card_error", code: "incorrect_number" },
@@ -286,6 +295,25 @@ describe("StripeService", () => {
         expect(
           StripeService.isStripeHandledFormError(error as StripeError),
         ).toBe(true);
+      });
+    });
+
+    test("returns false when the Payment Element leaves the decline blank", () => {
+      const unshownDeclines = [
+        {
+          type: "card_error",
+          code: "card_declined",
+          decline_code: "restricted_card",
+        },
+        { type: "card_error", code: "card_declined" },
+        { type: "card_error", code: "incorrect_zip" },
+        { type: "card_error", code: "processing_error" },
+      ];
+
+      unshownDeclines.forEach((error) => {
+        expect(
+          StripeService.isStripeHandledFormError(error as StripeError),
+        ).toBe(false);
       });
     });
 
@@ -320,10 +348,11 @@ describe("StripeService", () => {
       });
     });
 
-    test("maps handled card errors correctly", () => {
+    test("maps inline card declines to a handled form error", () => {
       const error = {
         type: "card_error",
         code: "card_declined",
+        decline_code: "generic_decline",
         message: "Card was declined",
       } as StripeError;
 
@@ -333,6 +362,23 @@ describe("StripeService", () => {
         code: StripeServiceErrorCode.HandledFormError,
         gatewayErrorCode: "card_declined",
         message: "Card was declined",
+      });
+    });
+
+    test("maps card declines the Payment Element does not show to the error modal", () => {
+      const error = {
+        type: "card_error",
+        code: "card_declined",
+        decline_code: "restricted_card",
+        message: "Your card was declined.",
+      } as StripeError;
+
+      const result = StripeService.mapError(error);
+
+      expect(result).toEqual({
+        code: StripeServiceErrorCode.UnhandledFormError,
+        gatewayErrorCode: "card_declined",
+        message: "Your card was declined.",
       });
     });
 
