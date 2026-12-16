@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Promotiecode toevoegen",
   "discount_input.label": "Promotiecode",
   "payment_entry_page.checkout_consent_terms_of_service": "servicevoorwaarden",
+  "payment_entry_page.checkout_consent_withdrawal": "Ik verzoek om onmiddellijke toegang en begrijp dat ik daarmee mijn herroepingsrecht van 14 dagen verlies.",
   "payment_entry_page.checkout_consent_agreement": "Ik ga akkoord met de {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Ik ga akkoord met de {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Controleer je betaalgegevens en bevestig de upgrade",

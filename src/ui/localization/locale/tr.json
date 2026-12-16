@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "kupon kodu ekle",
   "discount_input.label": "Promosyon kodu",
   "payment_entry_page.checkout_consent_terms_of_service": "hizmet şartları",
+  "payment_entry_page.checkout_consent_withdrawal": "Hemen erişim talep ediyorum ve bunun sonucunda 14 günlük cayma hakkımı kaybedeceğimi anlıyorum.",
   "payment_entry_page.checkout_consent_agreement": "{{appName}} {{termsOfService}}'ni kabul ediyorum.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "{{termsOfService}}'i kabul ediyorum.",
   "upgrade_confirm_page.subtitle_immediate": "Ödeme detaylarınızı inceleyin ve yükseltmeyi onaylayın",

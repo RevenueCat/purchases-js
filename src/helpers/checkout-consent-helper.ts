@@ -23,8 +23,7 @@ export function resolveTermsAndConditionsUrl({
 }
 
 /**
- * Consent checkbox is shown only when branding requires it, a terms URL is
- * available, and the purchase is a subscription.
+ * The terms agreement requires a URL and only applies to subscriptions.
  */
 export function isCheckoutConsentRequired({
   brandingInfo,
@@ -38,6 +37,19 @@ export function isCheckoutConsentRequired({
   return (
     !!brandingInfo?.require_checkout_consent &&
     !!termsAndConditionsUrl &&
+    productDetails.productType === ProductType.Subscription
+  );
+}
+
+export function isWithdrawalConsentRequired({
+  brandingInfo,
+  productDetails,
+}: {
+  brandingInfo: BrandingInfoResponse | null | undefined;
+  productDetails: Pick<Product, "productType">;
+}): boolean {
+  return (
+    brandingInfo?.include_withdrawal_consent === true &&
     productDetails.productType === ProductType.Subscription
   );
 }

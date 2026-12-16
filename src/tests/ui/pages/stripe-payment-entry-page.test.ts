@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import StripePaymentEntryPage from "../../../ui/pages/stripe-payment-entry-page.svelte";
@@ -19,6 +20,8 @@ import type { CheckoutStartResponse } from "../../../networking/responses/checko
 import { get, writable } from "svelte/store";
 import { Translator } from "../../../ui/localization/translator";
 import { translatorContextKey } from "../../../ui/localization/constants";
+import ar from "../../../ui/localization/locale/ar.json";
+import en from "../../../ui/localization/locale/en.json";
 import type { TaxCustomerDetails } from "../../../stripe/stripe-service";
 import {
   StripeService,
@@ -1448,6 +1451,7 @@ describe("PurchasesUI", () => {
     const consentBranding = {
       ...brandingInfo,
       require_checkout_consent: true,
+      include_withdrawal_consent: true,
     };
     const termsUrl = "https://example.com/terms";
 
@@ -1455,7 +1459,11 @@ describe("PurchasesUI", () => {
       render(StripePaymentEntryPage, {
         props: {
           ...basicProps,
-          brandingInfo: { ...brandingInfo, require_checkout_consent: false },
+          brandingInfo: {
+            ...consentBranding,
+            require_checkout_consent: false,
+            include_withdrawal_consent: false,
+          },
           termsAndConditionsUrl: termsUrl,
         },
         context: defaultContext,
@@ -1469,7 +1477,10 @@ describe("PurchasesUI", () => {
       render(StripePaymentEntryPage, {
         props: {
           ...basicProps,
-          brandingInfo: consentBranding,
+          brandingInfo: {
+            ...consentBranding,
+            include_withdrawal_consent: false,
+          },
           termsAndConditionsUrl: null,
         },
         context: defaultContext,
@@ -1497,22 +1508,39 @@ describe("PurchasesUI", () => {
       expect(screen.queryByTestId("CheckoutConsent")).toBeNull();
     });
 
-    test("shows the consent checkbox for subscriptions when branding requires it and terms URL exists", async () => {
-      render(StripePaymentEntryPage, {
-        props: {
-          ...basicProps,
-          brandingInfo: consentBranding,
-          termsAndConditionsUrl: termsUrl,
-        },
-        context: defaultContext,
-      });
+    test.each([undefined, null, false, true])(
+      "renders the terms checkbox with withdrawal consent set to %s",
+      async (includeWithdrawalConsent) => {
+        render(StripePaymentEntryPage, {
+          props: {
+            ...basicProps,
+            brandingInfo: {
+              ...consentBranding,
+              include_withdrawal_consent: includeWithdrawalConsent,
+            },
+            termsAndConditionsUrl: termsUrl,
+          },
+          context: defaultContext,
+        });
 
-      await vi.advanceTimersToNextTimerAsync();
-      expect(screen.getByTestId("CheckoutConsent")).toBeTruthy();
-      expect(
-        screen.getByTestId("CheckoutConsentTermsLink").getAttribute("href"),
-      ).toBe(termsUrl);
-    });
+        await vi.advanceTimersToNextTimerAsync();
+        const terms = screen.getByTestId("CheckoutConsent");
+        const termsLink = screen.getByTestId("CheckoutConsentTermsLink");
+        expect(termsLink.getAttribute("href")).toBe(termsUrl);
+        expect(termsLink).toHaveAccessibleName(
+          en["payment_entry_page.checkout_consent_terms_of_service"],
+        );
+        const withdrawalText =
+          en["payment_entry_page.checkout_consent_withdrawal"];
+        if (includeWithdrawalConsent === true) {
+          expect(terms).toHaveTextContent(withdrawalText);
+          expect(terms).toHaveAttribute("dir", "auto");
+        } else {
+          expect(terms).not.toHaveTextContent(withdrawalText);
+          expect(terms.dir).toBe("");
+        }
+      },
+    );
 
     test("toggles consent when the checkbox tap target is clicked", async () => {
       render(StripePaymentEntryPage, {
@@ -1536,7 +1564,7 @@ describe("PurchasesUI", () => {
       expect(checkbox.checked).toBe(true);
     });
 
-    test("keeps Pay disabled until consent is checked", async () => {
+    test.each([true, false])("gates Pay when terms are %s", async (terms) => {
       const expressCheckoutElement = {
         mount: vi.fn(),
         on: (
@@ -1605,10 +1633,15 @@ describe("PurchasesUI", () => {
         props: {
           ...basicProps,
           customerEmail: "test@test.com",
-          brandingInfo: consentBranding,
-          termsAndConditionsUrl: termsUrl,
+          brandingInfo: { ...consentBranding, require_checkout_consent: terms },
+          termsAndConditionsUrl: terms ? termsUrl : null,
         },
-        context: defaultContext,
+        context: terms
+          ? defaultContext
+          : new Map(defaultContext).set(
+              translatorContextKey,
+              writable(new Translator({}, "ar")),
+            ),
       });
 
       for (let i = 0; i < 4; i++) {
@@ -1616,10 +1649,30 @@ describe("PurchasesUI", () => {
       }
 
       const payButton = screen.getByTestId<HTMLButtonElement>("PayButton");
+      const checkbox = screen.getByTestId<HTMLInputElement>(
+        "CheckoutConsentCheckbox",
+      );
       expect(payButton.disabled).toBe(true);
+      expect(checkbox.checked).toBe(false);
 
-      await fireEvent.click(screen.getByTestId("CheckoutConsentCheckbox"));
+      if (terms) {
+        await fireEvent.click(screen.getByTestId("CheckoutConsentTermsLink"));
+        expect(checkbox.checked).toBe(false);
+      } else {
+        expect(screen.queryByTestId("CheckoutConsentTermsLink")).toBeNull();
+        expect(checkbox).toHaveAccessibleName(
+          ar["payment_entry_page.checkout_consent_withdrawal"],
+        );
+        const consentLabel = screen.getByTestId("CheckoutConsent");
+        expect(consentLabel).toHaveAttribute("dir", "auto");
+        expect(consentLabel.querySelector("bdi")).toBeNull();
+      }
+
+      await fireEvent.click(checkbox);
       expect(payButton.disabled).toBe(false);
+
+      await fireEvent.click(checkbox);
+      expect(payButton.disabled).toBe(true);
     });
   });
 

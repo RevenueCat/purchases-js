@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Añadir código promocional",
   "discount_input.label": "Código promocional",
   "payment_entry_page.checkout_consent_terms_of_service": "términos de servicio",
+  "payment_entry_page.checkout_consent_withdrawal": "Solicito acceso inmediato y entiendo que, al hacerlo, pierdo mi derecho de desistimiento de 14 días.",
   "payment_entry_page.checkout_consent_agreement": "Acepto los {{termsOfService}} de {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Acepto los {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Revisa tus detalles de pago y confirma la mejora",

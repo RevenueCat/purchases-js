@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Tilføj rabatkode",
   "discount_input.label": "Kampagnekode",
   "payment_entry_page.checkout_consent_terms_of_service": "servicevilkår",
+  "payment_entry_page.checkout_consent_withdrawal": "Jeg anmoder om øjeblikkelig adgang og forstår, at jeg dermed mister min 14-dages fortrydelsesret.",
   "payment_entry_page.checkout_consent_agreement": "Jeg accepterer {{appName}}'s {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Jeg accepterer {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Gennemgå dine betalingsoplysninger og bekræft opgradering",

@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "เพิ่มรหัสโปรโมชั่น",
   "discount_input.label": "รหัสโปรโมชั่น",
   "payment_entry_page.checkout_consent_terms_of_service": "ข้อกำหนดในการให้บริการ",
+  "payment_entry_page.checkout_consent_withdrawal": "ฉันขอเข้าถึงทันที และเข้าใจว่าการทำเช่นนี้จะทำให้ฉันเสียสิทธิ์ในการยกเลิกการซื้อภายใน 14 วัน",
   "payment_entry_page.checkout_consent_agreement": "ฉันยอมรับ{{termsOfService}}ของ{{appName}}",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "ฉันยอมรับ {{termsOfService}}",
   "upgrade_confirm_page.subtitle_immediate": "ตรวจสอบรายละเอียดการชำระเงินของคุณและยืนยันการอัปเกรด",

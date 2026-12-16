@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Přidat promo kód",
   "discount_input.label": "Promo kód",
   "payment_entry_page.checkout_consent_terms_of_service": "podmínkami služby",
+  "payment_entry_page.checkout_consent_withdrawal": "Žádám o okamžitý přístup a beru na vědomí, že tím ztrácím právo na odstoupení od smlouvy ve lhůtě 14 dnů.",
   "payment_entry_page.checkout_consent_agreement": "Souhlasím s {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Souhlasím s {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Zkontrolujte své platební údaje a potvrďte upgrade",

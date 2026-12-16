@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Προσθήκη κωδικού προσφοράς",
   "discount_input.label": "Κωδικός προσφοράς",
   "payment_entry_page.checkout_consent_terms_of_service": "όρους χρήσης",
+  "payment_entry_page.checkout_consent_withdrawal": "Ζητώ άμεση πρόσβαση και κατανοώ ότι έτσι χάνω το δικαίωμα υπαναχώρησης εντός 14 ημερών.",
   "payment_entry_page.checkout_consent_agreement": "Συμφωνώ με τους {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Συμφωνώ με τους {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Ελέγξτε τα στοιχεία πληρωμής σας και επιβεβαιώστε την αναβάθμιση",

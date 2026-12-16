@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Добавить промокод",
   "discount_input.label": "Промокод",
   "payment_entry_page.checkout_consent_terms_of_service": "условиями обслуживания",
+  "payment_entry_page.checkout_consent_withdrawal": "Я прошу предоставить мне немедленный доступ и понимаю, что при этом утрачиваю право отказаться от договора в течение 14 дней.",
   "payment_entry_page.checkout_consent_agreement": "Я согласен с {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Я согласен с {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Проверьте данные платежа и подтвердите обновление",

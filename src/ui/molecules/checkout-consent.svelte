@@ -2,15 +2,22 @@
   import { getContext } from "svelte";
   import type { Writable } from "svelte/store";
   import { translatorContextKey } from "../localization/constants";
-  import { LocalizationKeys } from "../localization/supportedLanguages";
+  import {
+    LocalizationKeys,
+    supportedLanguages,
+  } from "../localization/supportedLanguages";
   import { Translator } from "../localization/translator";
   import Typography from "../atoms/typography.svelte";
 
   const TERMS_PLACEHOLDER = "__TERMS_OF_SERVICE__";
+  const WITHDRAWAL_CONSENT_KEY =
+    LocalizationKeys.PaymentEntryPageCheckoutConsentWithdrawal;
 
   interface Props {
     appName: string | null | undefined;
-    termsAndConditionsUrl: string;
+    termsAndConditionsUrl?: string | null;
+    includeWithdrawalConsent?: boolean;
+    alignToFirstLine?: boolean;
     checked?: boolean;
     onChange: (checked: boolean) => void;
   }
@@ -18,6 +25,8 @@
   let {
     appName,
     termsAndConditionsUrl,
+    includeWithdrawalConsent = false,
+    alignToFirstLine = false,
     checked = $bindable(false),
     onChange,
   }: Props = $props();
@@ -28,6 +37,11 @@
     $translator.translate(
       LocalizationKeys.PaymentEntryPageCheckoutConsentTermsOfService,
     ),
+  );
+
+  const withdrawalConsentText = $derived(
+    $translator.translate(WITHDRAWAL_CONSENT_KEY) ||
+      supportedLanguages.en[WITHDRAWAL_CONSENT_KEY],
   );
 
   const agreementParts = $derived.by(() => {
@@ -51,7 +65,12 @@
   };
 </script>
 
-<label class="rcb-checkout-consent" data-testid="CheckoutConsent">
+<label
+  class="rcb-checkout-consent"
+  class:rcb-checkout-consent-first-line={alignToFirstLine}
+  dir={includeWithdrawalConsent ? "auto" : undefined}
+  data-testid="CheckoutConsent"
+>
   <span class="rcb-checkout-consent-checkbox-target">
     <input
       type="checkbox"
@@ -62,15 +81,24 @@
     />
   </span>
   <Typography size="body-small">
-    {agreementParts.before}<a
-      href={termsAndConditionsUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-testid="CheckoutConsentTermsLink"
-      onclick={(event) => event.stopPropagation()}
-    >
-      {termsLabel}
-    </a>{agreementParts.after}
+    {#if termsAndConditionsUrl}
+      {agreementParts.before}<a
+        href={termsAndConditionsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="CheckoutConsentTermsLink"
+        onclick={(event) => event.stopPropagation()}
+      >
+        {termsLabel}
+      </a>{agreementParts.after}
+    {/if}
+    {#if includeWithdrawalConsent}
+      {#if termsAndConditionsUrl}
+        {" "}<bdi>{withdrawalConsentText}</bdi>
+      {:else}
+        {withdrawalConsentText}
+      {/if}
+    {/if}
   </Typography>
 </label>
 
@@ -96,6 +124,16 @@
     margin: -12px;
   }
 
+  .rcb-checkout-consent-first-line {
+    align-items: flex-start;
+  }
+
+  .rcb-checkout-consent-first-line .rcb-checkout-consent-checkbox-target {
+    font: var(--rc-text-bodySmall-mobile);
+    /* Center the 44px tap target on the first line of the label. */
+    margin-block: calc((1lh - 44px) / 2);
+  }
+
   .rcb-checkout-consent-checkbox {
     width: 20px;
     height: 20px;
@@ -104,6 +142,11 @@
   }
 
   @container layout-query-container (width >= 768px) {
+    .rcb-checkout-consent-first-line .rcb-checkout-consent-checkbox-target {
+      font: var(--rc-text-bodySmall-desktop);
+      margin-block: calc((1lh - 16px) / 2);
+    }
+
     .rcb-checkout-consent-checkbox-target {
       width: 16px;
       height: 16px;

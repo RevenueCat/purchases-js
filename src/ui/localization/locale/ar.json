@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "أضف رمزًا ترويجيًا",
   "discount_input.label": "رمز ترويجي",
   "payment_entry_page.checkout_consent_terms_of_service": "شروط الخدمة",
+  "payment_entry_page.checkout_consent_withdrawal": "أطلب الوصول الفوري، وأدرك أنني بذلك أفقد حقي في العدول خلال 14 يومًا.",
   "payment_entry_page.checkout_consent_agreement": "أوافق على {{termsOfService}} لـ {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "أوافق على {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "راجع تفاصيل الدفع الخاصة بك وقم بتأكيد الترقية",

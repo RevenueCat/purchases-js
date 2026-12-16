@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "プロモーションコードを追加",
   "discount_input.label": "プロモーションコード",
   "payment_entry_page.checkout_consent_terms_of_service": "利用規約",
+  "payment_entry_page.checkout_consent_withdrawal": "すぐに利用できるようにすることを希望し、それにより14日間の撤回権を失うことを理解しています。",
   "payment_entry_page.checkout_consent_agreement": "{{appName}}の{{termsOfService}}に同意します。",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "私は{{termsOfService}}に同意します。",
   "upgrade_confirm_page.subtitle_immediate": "お支払い詳細を確認し、アップグレードを確定してください",

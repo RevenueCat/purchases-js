@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Thêm mã khuyến mãi",
   "discount_input.label": "Mã khuyến mãi",
   "payment_entry_page.checkout_consent_terms_of_service": "điều khoản dịch vụ",
+  "payment_entry_page.checkout_consent_withdrawal": "Tôi yêu cầu được truy cập ngay lập tức và hiểu rằng khi đó tôi sẽ mất quyền hủy giao dịch trong vòng 14 ngày.",
   "payment_entry_page.checkout_consent_agreement": "Tôi đồng ý với {{termsOfService}} của {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Tôi đồng ý với {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Xem lại chi tiết thanh toán của bạn và xác nhận nâng cấp",

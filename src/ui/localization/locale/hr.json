@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Dodaj promotivni kod",
   "discount_input.label": "Promo kod",
   "payment_entry_page.checkout_consent_terms_of_service": "uvjetima korištenja",
+  "payment_entry_page.checkout_consent_withdrawal": "Tražim trenutačan pristup i razumijem da time gubim pravo na jednostrani raskid ugovora u roku od 14 dana.",
   "payment_entry_page.checkout_consent_agreement": "Slažem se s {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Slažem se s {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Pregledajte detalje plaćanja i potvrdite nadogradnju",

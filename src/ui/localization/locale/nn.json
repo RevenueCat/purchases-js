@@ -51,6 +51,7 @@
   "payment_entry_page.checkout_consent_agreement": "Eg godtek {{termsOfService}} for {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Eg godtek {{termsOfService}}.",
   "payment_entry_page.checkout_consent_terms_of_service": "Bruksvilkår",
+  "payment_entry_page.checkout_consent_withdrawal": "Eg ber om å få tilgang med ein gong og forstår at eg dermed mistar angreretten min på 14 dagar.",
   "payment_entry_page.subscription_info": "Abonnementet fornyast automatisk. Avbestill når som helst.",
   "payment_entry_page.button_pay": "Betal no",
   "payment_entry_page.button_start_trial": "Start prøveperiode",

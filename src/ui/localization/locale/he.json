@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "הוסף קוד קידום מכירות",
   "discount_input.label": "קוד פרומו",
   "payment_entry_page.checkout_consent_terms_of_service": "תנאי השירות",
+  "payment_entry_page.checkout_consent_withdrawal": "אני מבקש/ת לקבל גישה מיידית ומבין/ה שבכך אני מאבד/ת את זכות הביטול שלי בתוך 14 ימים.",
   "payment_entry_page.checkout_consent_agreement": "אני מסכים/ה ל{{termsOfService}} של {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "אני מסכים/ה ל-{{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "בדוק את פרטי התשלום שלך ואשר שדרוג",

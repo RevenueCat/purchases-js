@@ -2,8 +2,7 @@ import { Logger } from "../../helpers/logger";
 import type { PeriodUnit } from "../../helpers/duration-helper";
 import { englishLocale } from "./constants";
 
-import type { LocalizationKeys } from "./supportedLanguages";
-import { supportedLanguages } from "./supportedLanguages";
+import { LocalizationKeys, supportedLanguages } from "./supportedLanguages";
 
 import { formatPrice } from "../../helpers/price-labels";
 import { capitalize } from "../../helpers/string-helpers";
@@ -89,11 +88,15 @@ export class Translator {
   }
 
   public override(customTranslations: CustomTranslations) {
+    const withdrawalConsentKey =
+      LocalizationKeys.PaymentEntryPageCheckoutConsentWithdrawal;
     Object.entries(customTranslations).forEach(([locale, translations]) => {
+      const currentLabels = this.locales[locale].labels;
       this.locales[locale] = new LocaleTranslations(
         {
-          ...this.locales[locale].labels,
+          ...currentLabels,
           ...translations,
+          [withdrawalConsentKey]: currentLabels[withdrawalConsentKey],
         },
         this.getLanguageCodeString(locale),
       );

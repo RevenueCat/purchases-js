@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "प्रोमो_कोड_जोड़ें",
   "discount_input.label": "प्रोमो कोड",
   "payment_entry_page.checkout_consent_terms_of_service": "सेवा की शर्तें",
+  "payment_entry_page.checkout_consent_withdrawal": "मैं तुरंत पहुँच का अनुरोध करता/करती हूँ और समझता/समझती हूँ कि इससे 14 दिनों के भीतर खरीद रद्द करने का मेरा अधिकार समाप्त हो जाएगा।",
   "payment_entry_page.checkout_consent_agreement": "मैं {{appName}} की {{termsOfService}} से सहमत हूँ।",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "मैं {{termsOfService}} से सहमत हूँ।",
   "upgrade_confirm_page.subtitle_immediate": "अपने भुगतान विवरण की समीक्षा करें और अपग्रेड की पुष्टि करें",

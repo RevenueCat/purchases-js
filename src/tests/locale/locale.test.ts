@@ -110,6 +110,31 @@ describe("The Translator class", () => {
     ).toBe("Change to Pro, then keep using Pro.");
   });
 
+  test.each([
+    ["fr-CA", "fr"],
+    ["no-NO", "no"],
+    ["zh-TW", "zh_Hant"],
+  ])("retains the built-in withdrawal consent for %s", (locale, catalog) => {
+    const withdrawalConsent =
+      LocalizationKeys.PaymentEntryPageCheckoutConsentWithdrawal;
+    const existingTermsLabel =
+      LocalizationKeys.PaymentEntryPageCheckoutConsentTermsOfService;
+    const translator = new Translator(
+      {
+        [catalog]: {
+          [withdrawalConsent]: "Custom withdrawal consent",
+          [existingTermsLabel]: "Custom terms link",
+        },
+      },
+      locale,
+    );
+
+    expect(translator.translate(withdrawalConsent)).toBe(
+      supportedLanguages[catalog][withdrawalConsent],
+    );
+    expect(translator.translate(existingTermsLabel)).toBe("Custom terms link");
+  });
+
   test("should not fail for any language/fallbackLanguage when translating periods", () => {
     const period: Period = {
       number: 10,

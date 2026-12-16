@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Lisää kampanjakoodi",
   "discount_input.label": "Kampanjakoodi",
   "payment_entry_page.checkout_consent_terms_of_service": "käyttöehdot",
+  "payment_entry_page.checkout_consent_withdrawal": "Pyydän välitöntä käyttöoikeutta ja ymmärrän, että menetän siten 14 päivän peruuttamisoikeuteni.",
   "payment_entry_page.checkout_consent_agreement": "Hyväksyn {{appName}}-palvelun {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Hyväksyn {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Tarkista maksutietosi ja vahvista päivitys",

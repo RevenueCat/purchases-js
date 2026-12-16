@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Promo-Code hinzufügen",
   "discount_input.label": "Gutscheincode",
   "payment_entry_page.checkout_consent_terms_of_service": "Nutzungsbedingungen",
+  "payment_entry_page.checkout_consent_withdrawal": "Ich bitte um sofortigen Zugang und bin mir bewusst, dass ich dadurch mein 14-tägiges Widerrufsrecht verliere.",
   "payment_entry_page.checkout_consent_agreement": "Ich stimme den {{appName}} {{termsOfService}} zu.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Ich stimme den {{termsOfService}} zu.",
   "upgrade_confirm_page.subtitle_immediate": "Überprüfen Sie Ihre Zahlungsdetails und bestätigen Sie das Upgrade",

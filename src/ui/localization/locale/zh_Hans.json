@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "添加优惠码",
   "discount_input.label": "优惠码",
   "payment_entry_page.checkout_consent_terms_of_service": "服务条款",
+  "payment_entry_page.checkout_consent_withdrawal": "我请求立即获得访问权限，并理解这样做将使我失去在14天内撤回购买的权利。",
   "payment_entry_page.checkout_consent_agreement": "我同意{{appName}}的{{termsOfService}}。",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "我同意{{termsOfService}}。",
   "upgrade_confirm_page.subtitle_immediate": "查看您的付款详情并确认升级",

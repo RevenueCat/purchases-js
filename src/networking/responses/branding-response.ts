@@ -22,6 +22,7 @@ export type BrandingInfoResponse = {
   gateway_tax_collection_enabled: boolean;
   full_address_collection_mode?: FullAddressCollectionMode;
   require_checkout_consent?: boolean | null;
+  include_withdrawal_consent?: boolean | null;
   terms_and_conditions_url?: string | null;
   checkout_footer?: string | null;
   brand_font_config: BrandFontConfig | null;

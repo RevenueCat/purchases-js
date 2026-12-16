@@ -41,3 +41,34 @@
     checked: false,
   }}
 />
+
+<Story
+  name="With Withdrawal Consent"
+  args={{
+    ...defaultArgs,
+    appName: "An Application With A Rather Long Name",
+    includeWithdrawalConsent: true,
+  }}
+  globals={{ locale: "de" }}
+  parameters={{
+    chromatic: {
+      modes: { "mobile-german": { viewport: "mobile", locale: "de" } },
+    },
+  }}
+/>
+
+<Story
+  name="Withdrawal Consent Only in Arabic"
+  args={{
+    ...defaultArgs,
+    appName: null,
+    termsAndConditionsUrl: undefined,
+    includeWithdrawalConsent: true,
+  }}
+  globals={{ locale: "ar" }}
+  parameters={{
+    chromatic: {
+      modes: { "mobile-arabic": { viewport: "mobile", locale: "ar" } },
+    },
+  }}
+/>

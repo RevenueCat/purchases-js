@@ -20,7 +20,10 @@
   import { LocalizationKeys } from "../localization/supportedLanguages";
   import SecureCheckoutRc from "../molecules/secure-checkout-rc.svelte";
   import CheckoutConsent from "../molecules/checkout-consent.svelte";
-  import { isCheckoutConsentRequired } from "../../helpers/checkout-consent-helper";
+  import {
+    isCheckoutConsentRequired,
+    isWithdrawalConsentRequired,
+  } from "../../helpers/checkout-consent-helper";
   import {
     PurchaseFlowError,
     PurchaseFlowErrorCode,
@@ -228,12 +231,18 @@
   // recalculateTaxes think nothing changed and skip the tax call.
   let lastCalculatedTaxCustomerDetails: TaxCustomerDetails | null = null;
 
-  let checkoutConsentRequired = $derived(
+  const termsConsentRequired = $derived(
     isCheckoutConsentRequired({
       brandingInfo,
       termsAndConditionsUrl,
       productDetails,
     }),
+  );
+  const withdrawalConsentRequired = $derived(
+    isWithdrawalConsentRequired({ brandingInfo, productDetails }),
+  );
+  const checkoutConsentRequired = $derived(
+    termsConsentRequired || withdrawalConsentRequired,
   );
   let checkoutConsentAccepted = $state(false);
 
@@ -892,10 +901,14 @@
         class="rc-checkout-pay-container"
         class:fully-hidden={view !== "form"}
       >
-        {#if checkoutConsentRequired && termsAndConditionsUrl}
+        {#if checkoutConsentRequired}
           <CheckoutConsent
             appName={brandingInfo?.app_name}
-            {termsAndConditionsUrl}
+            termsAndConditionsUrl={termsConsentRequired
+              ? termsAndConditionsUrl
+              : undefined}
+            includeWithdrawalConsent={withdrawalConsentRequired}
+            alignToFirstLine
             bind:checked={checkoutConsentAccepted}
             onChange={(accepted) => (checkoutConsentAccepted = accepted)}
           />

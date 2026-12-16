@@ -51,6 +51,7 @@
   "payment_entry_page.checkout_consent_agreement": "I agree to the {{appName}} {{termsOfService}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "I agree to the {{termsOfService}}.",
   "payment_entry_page.checkout_consent_terms_of_service": "Terms of Service",
+  "payment_entry_page.checkout_consent_withdrawal": "I request immediate access, and understand that I then lose my 14-day right of withdrawal.",
   "payment_entry_page.subscription_info": "Subscription renews automatically. Cancel anytime.",
   "payment_entry_page.button_pay": "Pay now",
   "payment_entry_page.button_start_trial": "Start trial",

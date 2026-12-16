@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "Tambahkan kode promo",
   "discount_input.label": "Kode promo",
   "payment_entry_page.checkout_consent_terms_of_service": "ketentuan layanan",
+  "payment_entry_page.checkout_consent_withdrawal": "Saya meminta akses segera dan memahami bahwa dengan demikian saya kehilangan hak untuk membatalkan pembelian dalam waktu 14 hari.",
   "payment_entry_page.checkout_consent_agreement": "Saya menyetujui {{termsOfService}} {{appName}}.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "Saya menyetujui {{termsOfService}}.",
   "upgrade_confirm_page.subtitle_immediate": "Tinjau detail pembayaran Anda dan konfirmasi peningkatan",

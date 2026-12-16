@@ -107,6 +107,7 @@
   "pricing_dropdown.add_promo_code": "프로모션 코드 추가",
   "discount_input.label": "프로모션 코드",
   "payment_entry_page.checkout_consent_terms_of_service": "이용 약관",
+  "payment_entry_page.checkout_consent_withdrawal": "즉시 이용할 수 있게 해 달라고 요청하며, 그에 따라 14일 이내에 청약을 철회할 권리를 잃게 됨을 이해합니다.",
   "payment_entry_page.checkout_consent_agreement": "{{appName}} {{termsOfService}}에 동의합니다.",
   "payment_entry_page.checkout_consent_agreement_without_app_name": "저는 {{termsOfService}}에 동의합니다.",
   "upgrade_confirm_page.subtitle_immediate": "결제 세부 정보를 검토하고 업그레이드를 확인하세요",

@@ -87,6 +87,7 @@ export enum LocalizationKeys {
   PaymentEntryPageCheckoutConsentAgreement = "payment_entry_page.checkout_consent_agreement",
   PaymentEntryPageCheckoutConsentAgreementWithoutAppName = "payment_entry_page.checkout_consent_agreement_without_app_name",
   PaymentEntryPageCheckoutConsentTermsOfService = "payment_entry_page.checkout_consent_terms_of_service",
+  PaymentEntryPageCheckoutConsentWithdrawal = "payment_entry_page.checkout_consent_withdrawal",
   PaymentEntryPageSubscriptionInfo = "payment_entry_page.subscription_info",
   PaymentEntryPageButtonPay = "payment_entry_page.button_pay",
   PaymentEntryPageButtonStartTrial = "payment_entry_page.button_start_trial",
