@@ -135,11 +135,7 @@ end
 
 desc "Tag current branch with current version number"
 lane :tag_current_branch do |options|
-  version_number = current_version_number
-  check_no_git_tag_exists(version_number)
-
-  add_git_tag(tag: version_number)
-  push_git_tags(tag: version_number)
+  create_release_tag(version: current_version_number)
 end
 
 desc "Updates purchases-ui-js to the latest version published to npm and opens a PR"
@@ -268,8 +264,3 @@ def get_root_folder
   return File.expand_path('../../', __FILE__)
 end
 
-def check_no_git_tag_exists(version_number)
-  if git_tag_exists(tag: version_number, remote: true, remote_name: 'origin')
-    raise "git tag with version #{version_number} already exists!"
-  end
-end
