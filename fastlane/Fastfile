@@ -12,6 +12,9 @@ public_repo_name = 'purchases-js'
 PURCHASES_UI_JS_PACKAGE = '@revenuecat/purchases-ui-js'
 changelog_latest_path = './CHANGELOG.latest.md'
 changelog_path = './CHANGELOG.md'
+sentry_org_slug = 'revenuecat'
+sentry_project_slug = 'purchases-js'
+storybook_snapshots_app_id = 'com.revenuecat.purchases-js.storybook'
 
 before_all do
   setup_circle_ci
@@ -131,6 +134,27 @@ lane :generate_docs do
       end
     end
   end
+end
+
+desc "Upload the Storybook snapshots captured by `pnpm run storybook:snapshots` to Sentry"
+lane :upload_storybook_snapshots_to_sentry do
+  snapshots_path = File.expand_path('../storybook-snapshots', __dir__)
+  snapshots = Dir.glob(File.join(snapshots_path, '**', '*.png')).sort.map do |png|
+    {
+      path: png,
+      relative_path: png.delete_prefix("#{snapshots_path}/"),
+      sidecar_path: png.sub(/\.png\z/i, '.json')
+    }
+  end
+  UI.user_error!("No Storybook snapshots found in '#{snapshots_path}'") if snapshots.empty?
+  UI.message("Found #{snapshots.count} Storybook snapshots for Sentry")
+
+  stage_and_upload_snapshots_to_sentry(
+    snapshots: snapshots,
+    app_id: storybook_snapshots_app_id,
+    org_slug: sentry_org_slug,
+    project_slug: sentry_project_slug
+  )
 end
 
 desc "Tag current branch with current version number"

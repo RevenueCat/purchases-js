@@ -53,6 +53,7 @@
     "svelte-check": "svelte-check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "storybook:snapshots": "node scripts/capture-storybook-snapshots.mjs",
     "extract-api": "api-extractor run --local --verbose && api-extractor run --local --verbose --config vega/api-extractor.json",
     "check-version-consistency": "node scripts/check-version-consistency.mjs",
     "build:vega": "pnpm --filter @revenuecat/purchases-js-vega build"
@@ -83,6 +84,7 @@
     "oxfmt": "^0.76.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2007",
+    "playwright": "1.56.1",
     "storybook": "^9.1.21",
     "storybook-addon-mock-date": "^1.0.2",
     "storybook-addon-pseudo-states": "^9.1.21",

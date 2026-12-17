@@ -158,6 +158,7 @@ yarn.lock
 /blob-report/
 /playwright/.cache/
 /storybook-static/
+/storybook-snapshots/
 
 # AI Agents
 .claude/settings.local.json
