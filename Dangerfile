@@ -1,4 +1,4 @@
-danger.import_dangerfile(github: 'RevenueCat/Dangerfile')
+danger.import_dangerfile(path: '../scripts/shared_dangerfile.rb')
 
 # Block accidental version bumps outside release/* branches.
 # The proper flow is `bundle exec fastlane bump`, which updates .version,
