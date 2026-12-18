@@ -9,6 +9,8 @@ import type { VirtualCurrencyResponse } from "../networking/responses/virtual-cu
 export interface VirtualCurrency {
   /**
    * The virtual currency's balance.
+   * The maximum supported balance is 2,000,000,000 (two billion).
+   * Negative balances are not supported.
    */
   readonly balance: number;
 
