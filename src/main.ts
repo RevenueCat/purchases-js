@@ -61,6 +61,7 @@ import {
   validateApiKey,
   validateAppUserId,
   validateProxyUrl,
+  validPlatformAdditionalHeaders,
 } from "./helpers/configuration-validators";
 import type {
   PrepareQuickPurchaseParams,
@@ -449,7 +450,13 @@ export class Purchases {
    * @experimental
    * */
   static setPlatformInfo(platformInfo: PlatformInfo) {
-    Purchases._platformInfo = platformInfo;
+    const { additionalHeaders } = platformInfo;
+    Purchases._platformInfo = additionalHeaders
+      ? {
+          ...platformInfo,
+          additionalHeaders: validPlatformAdditionalHeaders(additionalHeaders),
+        }
+      : platformInfo;
     // Platform flavor and version participate in backend offering targeting.
     Purchases.instance?.clearOfferingsCache();
   }

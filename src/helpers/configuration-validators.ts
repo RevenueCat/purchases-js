@@ -1,5 +1,6 @@
 import { ErrorCode, PurchasesError } from "../entities/errors";
 import { SDK_HEADERS } from "../networking/http-client";
+import { Logger } from "./logger";
 import {
   isAmazonApiKey,
   isExternalApiKey,
@@ -77,4 +78,46 @@ export function validateAdditionalHeaders(
       }
     }
   }
+}
+
+const HTTP_TOKEN_REGEX = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const HTTP_HEADER_VALUE_REGEX = /^[\t\x20-\x7E]*$/;
+
+export function validPlatformAdditionalHeaders(
+  additionalHeaders: Record<string, string>,
+): Record<string, string> {
+  const sdkHeaders = new Set(
+    [...SDK_HEADERS].map((header) => header.toLowerCase()),
+  );
+  const validHeaders = Object.entries(additionalHeaders).filter(
+    ([name, value]) => {
+      const isValid =
+        typeof value === "string" &&
+        HTTP_TOKEN_REGEX.test(name) &&
+        HTTP_HEADER_VALUE_REGEX.test(value);
+      if (!isValid) {
+        Logger.warnLog(
+          `Ignoring additional header '${name}'. Its name must be an HTTP token, and its value can only contain visible ASCII characters, spaces and tabs.`,
+        );
+      }
+      return isValid;
+    },
+  );
+  const nameCounts = new Map<string, number>();
+  for (const [name] of validHeaders) {
+    const lowercasedName = name.toLowerCase();
+    nameCounts.set(lowercasedName, (nameCounts.get(lowercasedName) ?? 0) + 1);
+  }
+  const headers: Record<string, string> = {};
+  for (const [name, value] of validHeaders) {
+    const lowercasedName = name.toLowerCase();
+    if (nameCounts.get(lowercasedName) !== 1) {
+      Logger.warnLog(
+        `Ignoring additional header '${name}'. Another additional header has the same name with different letter case.`,
+      );
+    } else if (!sdkHeaders.has(lowercasedName)) {
+      headers[name] = value;
+    }
+  }
+  return headers;
 }

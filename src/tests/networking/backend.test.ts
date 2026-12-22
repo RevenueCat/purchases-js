@@ -21,6 +21,7 @@ import {
 import { expectPromiseToError } from "../test-helpers";
 import { VERSION } from "../../helpers/constants";
 import { Purchases } from "../../main";
+import { Logger } from "../../helpers/logger";
 
 let server: SetupServer;
 let backend: Backend;
@@ -176,6 +177,148 @@ describe("httpConfig is setup correctly", () => {
     if (!headers) return;
     expect(headers.get("X-Platform-Flavor")).toEqual("flutter");
     expect(headers.get("X-Platform-Flavor-Version")).toEqual("1.2.3");
+  });
+
+  describe("platformInfo additionalHeaders", () => {
+    async function performRequestWithPlatformAdditionalHeaders(
+      additionalHeaders: Record<string, string>,
+    ): Promise<Headers | undefined> {
+      setCustomerInfoResponse(
+        HttpResponse.json(customerInfoResponse, { status: 200 }),
+      );
+      Purchases.setPlatformInfo({
+        flavor: "flutter",
+        version: "1.2.3",
+        additionalHeaders,
+      });
+
+      let requestPerformed: Request | undefined;
+      server.events.on("request:start", (req) => {
+        requestPerformed = req.request;
+      });
+      backend = new Backend("test_api_key");
+      await backend.getCustomerInfo("someAppUserId");
+      return requestPerformed?.headers;
+    }
+
+    afterEach(() => {
+      Purchases.setPlatformInfo({ flavor: "flutter", version: "1.2.3" });
+      vi.restoreAllMocks();
+    });
+
+    test("are sent", async () => {
+      const headers = await performRequestWithPlatformAdditionalHeaders({
+        "X-Flutter-Version": "3.41.0",
+        "X-Dart-Version": "3.11.0 (stable)",
+      });
+
+      expect(headers?.get("X-Flutter-Version")).toEqual("3.41.0");
+      expect(headers?.get("X-Dart-Version")).toEqual("3.11.0 (stable)");
+    });
+
+    test("don't override SDK headers regardless of case", async () => {
+      const headers = await performRequestWithPlatformAdditionalHeaders({
+        "x-platform": "overriddenValue",
+        "X-PLATFORM-FLAVOR": "overriddenValue",
+        "x-is-sandbox": "false",
+      });
+
+      expect(headers?.get("X-Platform")).toEqual("web");
+      expect(headers?.get("X-Platform-Flavor")).toEqual("flutter");
+      expect(headers?.get("X-Is-Sandbox")).toEqual("true");
+    });
+
+    test("ignore invalid headers with a warning", async () => {
+      const warnSpy = vi.spyOn(Logger, "warnLog").mockImplementation(() => {});
+
+      const headers = await performRequestWithPlatformAdditionalHeaders({
+        "Invalid Name": "value",
+        "X-Invalid-Value": "café",
+        "X-Valid": "value",
+      });
+
+      expect(headers?.get("X-Invalid-Value")).toBeNull();
+      expect(headers?.get("X-Valid")).toEqual("value");
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Ignoring additional header 'Invalid Name'"),
+      );
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Ignoring additional header 'X-Invalid-Value'"),
+      );
+    });
+
+    test("ignore headers whose value is not a string", async () => {
+      const warnSpy = vi.spyOn(Logger, "warnLog").mockImplementation(() => {});
+
+      const headers = await performRequestWithPlatformAdditionalHeaders({
+        "X-Null": null,
+        "X-Number": 123,
+        "X-Valid": "value",
+      } as unknown as Record<string, string>);
+
+      expect(headers?.get("X-Null")).toBeNull();
+      expect(headers?.get("X-Number")).toBeNull();
+      expect(headers?.get("X-Valid")).toEqual("value");
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+    });
+
+    test("ignore names repeated with different case with a warning", async () => {
+      const warnSpy = vi.spyOn(Logger, "warnLog").mockImplementation(() => {});
+
+      const headers = await performRequestWithPlatformAdditionalHeaders({
+        "X-Flutter-Version": "3.41.0",
+        "x-flutter-version": "3.42.0",
+        "X-Dart-Version": "3.11.0 (stable)",
+      });
+
+      expect(headers?.get("X-Flutter-Version")).toBeNull();
+      expect(headers?.get("X-Dart-Version")).toEqual("3.11.0 (stable)");
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "Ignoring additional header 'X-Flutter-Version'",
+        ),
+      );
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "Ignoring additional header 'x-flutter-version'",
+        ),
+      );
+    });
+
+    test("take precedence over the configured additional headers regardless of case", async () => {
+      setCustomerInfoResponse(
+        HttpResponse.json(customerInfoResponse, { status: 200 }),
+      );
+      Purchases.setPlatformInfo({
+        flavor: "flutter",
+        version: "1.2.3",
+        additionalHeaders: {
+          "X-Flutter-Version": "3.41.0",
+          "X-Dart-Version": "3.11.0",
+        },
+      });
+
+      let requestPerformed: Request | undefined;
+      server.events.on("request:start", (req) => {
+        requestPerformed = req.request;
+      });
+      backend = new Backend("test_api_key", {
+        additionalHeaders: {
+          "X-Flutter-Version": "overriddenValue",
+          "x-dart-version": "overriddenValue",
+          "X-Custom": "value",
+        },
+      });
+      await backend.getCustomerInfo("someAppUserId");
+
+      expect(requestPerformed?.headers.get("X-Flutter-Version")).toEqual(
+        "3.41.0",
+      );
+      expect(requestPerformed?.headers.get("X-Dart-Version")).toEqual("3.11.0");
+      expect(requestPerformed?.headers.get("X-Custom")).toEqual("value");
+    });
   });
 
   test("uses the Amazon platform header when configured with an Amazon API key", async () => {

@@ -482,6 +482,7 @@ export enum PeriodUnit {
 export interface PlatformInfo {
     readonly flavor: string;
     readonly version: string;
+    /* Excluded from this release type: additionalHeaders */
 }
 
 // @public
