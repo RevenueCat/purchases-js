@@ -249,7 +249,9 @@ export class GetWorkflowsEndpoint implements Endpoint {
   }
 
   urlPath(): string {
-    return `${SUBSCRIBERS_PATH}/${encodeURIComponent(this.appUserId)}/workflows?type=paywall`;
+    // `general-only` lists the workflows that have no type. The backend leaves out
+    // the ones the web can't present.
+    return `${SUBSCRIBERS_PATH}/${encodeURIComponent(this.appUserId)}/workflows?type=paywall&type=general-only`;
   }
 }
 

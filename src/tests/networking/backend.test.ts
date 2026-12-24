@@ -2558,7 +2558,7 @@ describe("getVirtualCurrencies request", () => {
 
 describe("getWorkflows request", () => {
   const APP_USER_ID = "someAppUserId";
-  const WORKFLOWS_LIST_URL = `http://localhost:8000/v1/subscribers/${APP_USER_ID}/workflows?type=paywall`;
+  const WORKFLOWS_LIST_URL = `http://localhost:8000/v1/subscribers/${APP_USER_ID}/workflows`;
 
   const workflowsListResponse = {
     workflows: [
@@ -2594,11 +2594,23 @@ describe("getWorkflows request", () => {
     expect(result).toEqual(workflowsListResponse);
   });
 
+  test("requests paywall and general workflows", async () => {
+    let requestedTypes: string[] = [];
+    server.use(
+      http.get(WORKFLOWS_LIST_URL, ({ request }) => {
+        requestedTypes = new URL(request.url).searchParams.getAll("type");
+        return HttpResponse.json(workflowsListResponse, { status: 200 });
+      }),
+    );
+    await backend.getWorkflows(APP_USER_ID);
+    expect(requestedTypes).toEqual(["paywall", "general-only"]);
+  });
+
   test("encodes app user ID in the URL", async () => {
     const specialUserId = "user with spaces";
     server.use(
       http.get(
-        `http://localhost:8000/v1/subscribers/${encodeURIComponent(specialUserId)}/workflows?type=paywall`,
+        `http://localhost:8000/v1/subscribers/${encodeURIComponent(specialUserId)}/workflows`,
         () => HttpResponse.json(workflowsListResponse, { status: 200 }),
       ),
     );
