@@ -989,8 +989,36 @@ export class Purchases {
         return bestMatch;
       }
 
-      // Finding best match for the selected locale group.
-      return localesGroup[0];
+      // Infer the script (zh-TW implies Hant), but only match an explicit region.
+      const scriptAndRegion = (locale: string) => {
+        try {
+          const parsed = new Intl.Locale(locale.replace(/_/g, "-"));
+          return { script: parsed.maximize().script, region: parsed.region };
+        } catch {
+          return undefined;
+        }
+      };
+      const selected = scriptAndRegion(selectedLocale);
+      if (selected?.script === undefined) {
+        return localesGroup[0];
+      }
+
+      let scriptMatch: string | undefined;
+      for (const locale of localesGroup) {
+        const candidate = scriptAndRegion(locale);
+        if (candidate?.script !== selected.script) {
+          continue;
+        }
+        if (
+          selected.region === undefined ||
+          candidate.region === selected.region
+        ) {
+          return locale;
+        }
+        scriptMatch ??= locale;
+      }
+
+      return scriptMatch ?? localesGroup[0];
     };
 
     // Resolving the correct locale to use.
