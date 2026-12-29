@@ -43,6 +43,12 @@ export interface PresentPaywallParams {
   readonly purchaseHtmlTarget?: HTMLElement;
 
   /**
+   * Skip the checkout success page after a successful purchase from this paywall.
+   * Defaults to `false`.
+   */
+  readonly skipSuccessPage?: boolean;
+
+  /**
    * The email of the customer starting the purchase.
    * If passed the checkout flow will not ask for it to the customer.
    */

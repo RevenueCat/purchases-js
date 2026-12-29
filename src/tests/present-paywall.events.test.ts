@@ -115,6 +115,28 @@ describe("Purchases.presentPaywall() paywall events", () => {
     document.body.innerHTML = "";
   });
 
+  test.each([true, false, undefined])(
+    "forwards skipSuccessPage=%s to purchases started from the paywall",
+    async (skipSuccessPage) => {
+      const purchases = configurePurchases();
+      const offering = createOfferingWithPaywall();
+      const purchaseSpy = vi
+        .spyOn(purchases, "purchase")
+        .mockResolvedValue({} as PurchaseResult);
+
+      const result = purchases.presentPaywall({ offering, skipSuccessPage });
+      await vi.waitFor(() => {
+        expect(paywallProps).toBeDefined();
+      });
+      paywallProps!.onPurchaseClicked(offering.availablePackages[0].identifier);
+      await result;
+
+      expect(purchaseSpy.mock.calls[0][0].skipSuccessPage).toBe(
+        skipSuccessPage,
+      );
+    },
+  );
+
   test("passes an appearance override to the purchase started from the paywall", async () => {
     const purchases = configurePurchases();
     const offering = createOfferingWithPaywall();

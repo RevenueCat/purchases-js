@@ -1184,6 +1184,7 @@ export class Purchases {
         externalCheckoutUrl: paywallParams.externalCheckoutUrl,
         externalCheckoutReturnUrl: paywallParams.externalCheckoutReturnUrl,
         htmlTarget: paywallParams.purchaseHtmlTarget,
+        skipSuccessPage: paywallParams.skipSuccessPage,
         customerEmail: paywallParams.customerEmail,
         externalPurchaseTokenId: paywallParams.externalPurchaseTokenId,
         metadata: paywallParams.metadata,
