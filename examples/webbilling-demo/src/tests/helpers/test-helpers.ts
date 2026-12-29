@@ -369,8 +369,17 @@ async function waitForCheckoutFormReady(page: Page): Promise<void> {
 export async function enterEmail(page: Page, email: string): Promise<void> {
   const stripeFrame = getStripeEmailFrame(page);
   const emailInput = stripeFrame.getByPlaceholder("you@example.com");
-  await emailInput.fill(email);
-  await emailInput.blur();
+
+  // Stripe finishes initializing the email field after it reports it as ready, and that clears any text
+  // entered before. In slow browsers this happens up to about a second later, and no event signals it,
+  // so check that the email is still there after a while.
+  await waitForCheckoutFormReady(page);
+  await expect(async () => {
+    await emailInput.fill(email);
+    await emailInput.blur();
+    await page.waitForTimeout(1_000);
+    expect(await emailInput.inputValue()).toBe(email);
+  }).toPass({ timeout: 15_000 });
 }
 
 export async function enterCreditCardDetails(

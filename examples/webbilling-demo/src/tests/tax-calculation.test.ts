@@ -661,8 +661,10 @@ const trackPricingRefreshRequests = async (page: Page, mockMode: boolean) => {
           );
 
           await confirmTaxNotCalculating(page);
-          await enterEmail(page, email);
-          await confirmTaxCalculation(page);
+          await Promise.all([
+            waitForTaxPricing(page, "IT"),
+            enterEmail(page, email),
+          ]);
           await expect(page.getByText(/VAT - Italy/)).toBeVisible();
         },
       );
