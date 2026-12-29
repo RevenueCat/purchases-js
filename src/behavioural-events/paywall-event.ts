@@ -184,7 +184,7 @@ const toDisplayPayload = (data: PaywallDisplayData): PaywallDisplayPayload => {
   };
 };
 
-const toComponentInteractionPayload = (
+export const toComponentInteractionPayload = (
   data: ComponentInteractionData,
 ): PaywallComponentInteractionPayload => {
   const payload: Partial<PaywallComponentInteractionPayload> = {};
@@ -260,7 +260,9 @@ export const toPaywallListenerProperties = (
 export const toPaywallInteractionEvent = (
   data: PaywallComponentInteractionEventData,
   timestamp: number = Date.now(),
+  eventId: string = generateUUID(),
 ): PaywallInteractionEvent => ({
+  event_id: eventId,
   ...toPaywallListenerProperties(data, timestamp),
   ...toComponentInteractionPayload(data),
 });

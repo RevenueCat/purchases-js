@@ -215,9 +215,14 @@ describe("PaywallEvent", () => {
     };
 
     it("keeps only the documented keys and maps paywall_rc_public_id to paywall_id", () => {
-      const event = toPaywallInteractionEvent(interactionData, 1234);
+      const event = toPaywallInteractionEvent(
+        interactionData,
+        1234,
+        "event-123",
+      );
 
       expect(event).toEqual({
+        event_id: "event-123",
         timestamp: 1234,
         session_id: "session-456",
         offering_id: "offering-789",

@@ -8,6 +8,8 @@ import type { ComponentInteractionType } from "../behavioural-events/paywall-eve
  * @public
  */
 export interface PaywallInteractionEvent {
+  /** A UUID string that identifies this event. A {@link FlowEvent} for the same interaction has the same value. */
+  readonly event_id?: string;
   readonly timestamp: number;
   readonly session_id: string;
   readonly offering_id: string;

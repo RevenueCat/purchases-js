@@ -152,6 +152,7 @@ import { FLOW_EVENT_TYPES, type FlowEvent } from "./entities/flow-event";
 import {
   type PaywallComponentInteractionEventData,
   type PaywallEventType,
+  toComponentInteractionPayload,
   toPaywallInteractionEvent,
   toPaywallListenerProperties,
 } from "./behavioural-events/paywall-event";
@@ -1123,6 +1124,7 @@ export class Purchases {
         return;
       }
       const event = {
+        event_id: generateUUID(),
         ...createEvent(),
         trace_id: this.eventsTracker.getTraceId(),
       };
@@ -1416,6 +1418,10 @@ export class Purchases {
         : undefined;
     };
 
+    const isPaywallStep = (step: WorkflowStepChangeEvent) =>
+      workflowStepScreenType(step.stepId)?.includes("paywall") ??
+      step.isLastStep;
+
     const flowStepNames = (stepId: string) => {
       const screenId = workflowDataResponse?.steps[stepId]?.screen_id;
       const screenName = screenId
@@ -1501,19 +1507,39 @@ export class Purchases {
       };
 
       const trackComponentInteraction = (data: UIComponentInteractionData) => {
-        if (!paywallSessionOpen || paywallCloseTracked) {
+        const onPaywall =
+          !currentWorkflowStep || isPaywallStep(currentWorkflowStep);
+        if (paywallCloseTracked || (onPaywall && !paywallSessionOpen)) {
           return;
         }
         const eventData = toInteractionEvent(data);
-        this.eventsTracker.trackPaywallEvent(eventData);
-        if (!listener?.onInteraction) {
-          return;
+        const eventId = generateUUID();
+        const timestamp = Date.now();
+        const interactionEvent = paywallSessionOpen
+          ? toPaywallInteractionEvent(eventData, timestamp, eventId)
+          : null;
+        const flowEvent: FlowEvent = {
+          ...(interactionEvent ?? toComponentInteractionPayload(eventData)),
+          ...(currentWorkflowStep
+            ? {
+                ...flowStepContext(currentWorkflowStep.stepId),
+                flow_id: currentWorkflowStep.workflowId,
+                step_id: currentWorkflowStep.stepId,
+              }
+            : {}),
+          event_type: FLOW_EVENT_TYPES.FLOW_COMPONENT_INTERACTED,
+          event_id: eventId,
+          timestamp,
+        };
+        if (interactionEvent) {
+          this.eventsTracker.trackPaywallEvent(eventData);
+          try {
+            listener?.onInteraction?.(interactionEvent);
+          } catch (e) {
+            Logger.errorLog(`Error in listener.onInteraction: ${e}`);
+          }
         }
-        try {
-          listener.onInteraction(toPaywallInteractionEvent(eventData));
-        } catch (e) {
-          Logger.errorLog(`Error in listener.onInteraction: ${e}`);
-        }
+        void notifyFlowEvent(() => flowEvent);
       };
 
       const onComponentInteraction = (data: UIComponentInteractionData) => {
@@ -1697,10 +1723,7 @@ export class Purchases {
                 },
               });
 
-              const screenType = workflowStepScreenType(event.stepId);
-              paywallSessionOpen = screenType
-                ? screenType.includes("paywall")
-                : event.isLastStep;
+              paywallSessionOpen = isPaywallStep(event);
               if (paywallSessionOpen) {
                 paywallBaseEventData.sessionId = generateUUID();
                 trackPaywallEvent("paywall_impression");

@@ -9,6 +9,7 @@ import {
   FLOW_EVENT_KEYS,
   FLOW_EVENT_TYPES,
   type FlowEvent,
+  type PaywallInteractionEvent,
   type PaywallListener,
   type Purchases,
   PurchasesError,
@@ -451,6 +452,7 @@ describe("Purchases.presentPaywall() paywall events", () => {
       expect(onInteraction).toHaveBeenCalledTimes(1);
     });
     expect(onInteraction).toHaveBeenCalledWith({
+      event_id: expect.any(String),
       timestamp: expect.any(Number),
       session_id: expect.any(String),
       offering_id: "paywall-offering-id",
@@ -1136,7 +1138,29 @@ describe("Purchases.presentPaywall() flow events", () => {
     onStepChanged: (event: WorkflowStepChangeEvent) => void;
     onClose: () => void;
     onPurchaseClicked: (selectedPackageId: string) => void;
+    onComponentInteraction: (data: ComponentInteractionData) => void;
   };
+
+  const tabInteraction: ComponentInteractionData = {
+    componentType: "tab",
+    componentName: "Reminder",
+    componentValue: "tab_3_days",
+    originIndex: 0,
+    destinationIndex: 1,
+    originContextName: "2 days",
+    destinationContextName: "3 days",
+    defaultIndex: 0,
+  };
+
+  const interactionsIn = (onFlowEvent: {
+    mock: { calls: [FlowEvent][] };
+  }): FlowEvent[] =>
+    onFlowEvent.mock.calls
+      .map(([event]) => event)
+      .filter(
+        (event) =>
+          event.event_type === FLOW_EVENT_TYPES.FLOW_COMPONENT_INTERACTED,
+      );
 
   let workflowProps: WorkflowMountProps | undefined;
 
@@ -1187,7 +1211,7 @@ describe("Purchases.presentPaywall() flow events", () => {
     return { offering, paywallPromise };
   };
 
-  const walkIntroToOffer = (props: WorkflowMountProps) => {
+  const startIntro = (props: WorkflowMountProps) => {
     props.onStepChanged({
       workflowId: "wf_1",
       stepId: "intro",
@@ -1197,6 +1221,10 @@ describe("Purchases.presentPaywall() flow events", () => {
       isFirstStep: true,
       isLastStep: false,
     });
+  };
+
+  const walkIntroToOffer = (props: WorkflowMountProps) => {
+    startIntro(props);
     props.onStepChanged({
       workflowId: "wf_1",
       stepId: "intro",
@@ -1348,6 +1376,7 @@ describe("Purchases.presentPaywall() flow events", () => {
     ]);
     expect(onFlowEvent.mock.calls[2][0]).toEqual({
       event_type: "flow_step_started",
+      event_id: expect.any(String),
       timestamp: expect.any(Number),
       trace_id: purchases["eventsTracker"].getTraceId(),
       flow_id: "wf_1",
@@ -1362,6 +1391,10 @@ describe("Purchases.presentPaywall() flow events", () => {
       is_first_step: false,
       is_last_step: false,
     });
+    const eventIds = onFlowEvent.mock.calls.map(
+      ([event]) => event[FLOW_EVENT_KEYS.EVENT_ID],
+    );
+    expect(new Set(eventIds).size).toBe(eventIds.length);
     const impression = onFlowEvent.mock.calls[3][0];
     const close = onFlowEvent.mock.calls[5][0];
     expect(impression).toMatchObject({
@@ -1626,5 +1659,300 @@ describe("Purchases.presentPaywall() flow events", () => {
     for (const event of stepStarted) {
       expect(event).not.toHaveProperty("screen_type");
     }
+  });
+
+  test("reports an interaction on a non-paywall step only to onFlowEvent", async () => {
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    const onInteraction = vi.fn();
+    const trackPaywallEventSpy = vi.spyOn(
+      purchases["eventsTracker"],
+      "trackPaywallEvent",
+    );
+    const trackSDKEventSpy = vi.spyOn(
+      purchases["eventsTracker"],
+      "trackSDKEvent",
+    );
+    presentWorkflow(purchases, { onFlowEvent, onInteraction });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    startIntro(workflowProps!);
+    trackSDKEventSpy.mockClear();
+    workflowProps!.onComponentInteraction(tabInteraction);
+
+    expect(interactionsIn(onFlowEvent)).toEqual([
+      {
+        event_type: "flow_component_interacted",
+        event_id: expect.any(String),
+        timestamp: expect.any(Number),
+        trace_id: purchases["eventsTracker"].getTraceId(),
+        flow_id: "wf_1",
+        flow_name: "Onboarding",
+        step_id: "intro",
+        step_type: "screen",
+        screen_type: ["intro"],
+        screen_name: "Intro",
+        locale: "en_US",
+        component_type: "tab",
+        component_name: "Reminder",
+        component_value: "tab_3_days",
+        origin_index: 0,
+        destination_index: 1,
+        origin_context_name: "2 days",
+        destination_context_name: "3 days",
+        default_index: 0,
+      },
+    ]);
+    expect(onInteraction).not.toHaveBeenCalled();
+    expect(trackPaywallEventSpy).not.toHaveBeenCalled();
+    expect(trackSDKEventSpy).not.toHaveBeenCalled();
+  });
+
+  test("reports an interaction on a paywall step once to each callback with the same event_id and timestamp", async () => {
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    const onInteraction = vi.fn();
+    const trackPaywallEventSpy = vi.spyOn(
+      purchases["eventsTracker"],
+      "trackPaywallEvent",
+    );
+    let now = 1000;
+    vi.spyOn(Date, "now").mockImplementation(() => now++);
+    presentWorkflow(purchases, { onFlowEvent, onInteraction });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    walkIntroToOffer(workflowProps!);
+    workflowProps!.onComponentInteraction(tabInteraction);
+    vi.mocked(Date.now).mockRestore();
+
+    expect(onInteraction).toHaveBeenCalledTimes(1);
+    const [interaction] = onInteraction.mock.calls[0];
+    expect(interactionsIn(onFlowEvent)).toEqual([
+      {
+        ...interaction,
+        event_type: "flow_component_interacted",
+        trace_id: purchases["eventsTracker"].getTraceId(),
+        flow_id: "wf_1",
+        flow_name: "Onboarding",
+        step_id: "offer",
+        step_type: "screen",
+        screen_type: ["paywall"],
+        screen_name: "Offer",
+      },
+    ]);
+    expect(interaction.session_id).toBe(
+      trackPaywallEventSpy.mock.calls[0][0].sessionId,
+    );
+    expect(
+      trackPaywallEventSpy.mock.calls.map(([event]) => event.type),
+    ).toEqual(["paywall_impression", "paywall_component_interacted"]);
+  });
+
+  test("tracks an interaction, then calls onInteraction, then onFlowEvent", async () => {
+    const purchases = configurePurchases();
+    const calls: string[] = [];
+    vi.spyOn(
+      purchases["eventsTracker"],
+      "trackPaywallEvent",
+    ).mockImplementation((event) => {
+      calls.push(`track ${event.type}`);
+    });
+    presentWorkflow(purchases, {
+      onInteraction: () => {
+        calls.push("onInteraction");
+        throw new Error("listener failure");
+      },
+      onFlowEvent: (event) => {
+        calls.push(`onFlowEvent ${event.event_type}`);
+      },
+    });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    walkIntroToOffer(workflowProps!);
+    calls.length = 0;
+    workflowProps!.onComponentInteraction(tabInteraction);
+
+    expect(calls).toEqual([
+      "track paywall_component_interacted",
+      "onInteraction",
+      "onFlowEvent flow_component_interacted",
+    ]);
+  });
+
+  test.each(["closes the paywall", "changes the step"] as const)(
+    "reports the step of the interaction when onInteraction %s",
+    async (action) => {
+      const purchases = configurePurchases();
+      const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+      const onInteraction = vi.fn<(event: PaywallInteractionEvent) => void>(
+        () => {
+          if (action === "closes the paywall") {
+            workflowProps!.onClose();
+          } else {
+            startIntro(workflowProps!);
+          }
+        },
+      );
+      presentWorkflow(purchases, { onFlowEvent, onInteraction });
+
+      await vi.waitFor(() => {
+        expect(workflowProps).toBeDefined();
+      });
+      walkIntroToOffer(workflowProps!);
+      workflowProps!.onComponentInteraction(tabInteraction);
+
+      const [[interaction]] = onInteraction.mock.calls;
+      expect(interactionsIn(onFlowEvent)).toEqual([
+        expect.objectContaining({
+          ...interaction,
+          step_id: "offer",
+          screen_name: "Offer",
+        }),
+      ]);
+    },
+  );
+
+  test("gives repeated interactions different event ids", async () => {
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    presentWorkflow(purchases, { onFlowEvent });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    startIntro(workflowProps!);
+    workflowProps!.onComponentInteraction(tabInteraction);
+    workflowProps!.onComponentInteraction(tabInteraction);
+
+    const [first, second] = interactionsIn(onFlowEvent);
+    expect(first.event_id).toEqual(expect.any(String));
+    expect(second.event_id).toEqual(expect.any(String));
+    expect(second.event_id).not.toBe(first.event_id);
+  });
+
+  test("reports interactions without flow keys for a standard paywall", async () => {
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    const onInteraction = vi.fn();
+    const paywallPromise = purchases.presentPaywall({
+      offering: createOfferingWithPaywall(),
+      listener: { onFlowEvent, onInteraction },
+    });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    const paywallProps = workflowProps as unknown as PaywallMountProps;
+    paywallProps.onComponentInteraction(tabInteraction);
+    paywallProps.onBackClicked();
+    await expect(paywallPromise).rejects.toBeDefined();
+    paywallProps.onComponentInteraction(tabInteraction);
+
+    expect(onInteraction).toHaveBeenCalledTimes(1);
+    expect(interactionsIn(onFlowEvent)).toEqual([
+      {
+        ...onInteraction.mock.calls[0][0],
+        event_type: "flow_component_interacted",
+        trace_id: purchases["eventsTracker"].getTraceId(),
+      },
+    ]);
+  });
+
+  test("does not report interactions before the impression of a standard paywall", async () => {
+    vi.mocked(mount).mockImplementationOnce((_component, options) => {
+      workflowProps = options.props as unknown as WorkflowMountProps;
+      workflowProps.onComponentInteraction(tabInteraction);
+      return {} as ReturnType<typeof mount>;
+    });
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    const onInteraction = vi.fn();
+    void purchases
+      .presentPaywall({
+        offering: createOfferingWithPaywall(),
+        listener: { onFlowEvent, onInteraction },
+      })
+      .catch(() => undefined);
+
+    await vi.waitFor(() => {
+      expect(onFlowEvent).toHaveBeenCalled();
+    });
+    expect(onFlowEvent.mock.calls.map(([event]) => event.event_type)).toEqual([
+      FLOW_EVENT_TYPES.PAYWALL_IMPRESSION,
+    ]);
+    expect(onInteraction).not.toHaveBeenCalled();
+  });
+
+  test("does not report interactions before the impression of a paywall step", async () => {
+    const purchases = configurePurchases();
+    const onInteraction = vi.fn();
+    const onFlowEvent = vi.fn((event: FlowEvent) => {
+      if (
+        event.event_type === FLOW_EVENT_TYPES.FLOW_STEP_STARTED &&
+        event.step_id === "offer"
+      ) {
+        workflowProps!.onComponentInteraction(tabInteraction);
+      }
+    });
+    presentWorkflow(purchases, { onFlowEvent, onInteraction });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    walkIntroToOffer(workflowProps!);
+
+    expect(interactionsIn(onFlowEvent)).toEqual([]);
+    expect(onInteraction).not.toHaveBeenCalled();
+  });
+
+  test("does not report interactions after the flow closes on a non-paywall step", async () => {
+    const purchases = configurePurchases();
+    const onFlowEvent = vi.fn<(event: FlowEvent) => void>();
+    const { paywallPromise } = presentWorkflow(purchases, { onFlowEvent });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    startIntro(workflowProps!);
+    workflowProps!.onClose();
+    await expect(paywallPromise).rejects.toBeDefined();
+    workflowProps!.onComponentInteraction(tabInteraction);
+
+    expect(onFlowEvent.mock.calls.map(([event]) => event.event_type)).toEqual([
+      FLOW_EVENT_TYPES.FLOW_STEP_STARTED,
+      FLOW_EVENT_TYPES.FLOW_CLOSE,
+    ]);
+  });
+
+  test("still tracks and notifies onInteraction when listener.onFlowEvent throws", async () => {
+    const purchases = configurePurchases();
+    const onInteraction = vi.fn();
+    const trackPaywallEventSpy = vi.spyOn(
+      purchases["eventsTracker"],
+      "trackPaywallEvent",
+    );
+    presentWorkflow(purchases, {
+      onInteraction,
+      onFlowEvent: () => {
+        throw new Error("listener failure");
+      },
+    });
+
+    await vi.waitFor(() => {
+      expect(workflowProps).toBeDefined();
+    });
+    walkIntroToOffer(workflowProps!);
+    workflowProps!.onComponentInteraction(tabInteraction);
+
+    expect(onInteraction).toHaveBeenCalledTimes(1);
+    expect(trackPaywallEventSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "paywall_component_interacted" }),
+    );
   });
 });
