@@ -21,6 +21,7 @@ export class FlushManager {
   private currentDelay: number;
   private timeoutId: ReturnType<typeof setTimeout> | undefined = undefined;
   private executingCallback = false;
+  private flushRequestedDuringRetry = false;
   private stopped = false;
   private currentFlushPromise: Promise<void> | null = null;
 
@@ -43,6 +44,10 @@ export class FlushManager {
     }
 
     if (this.backingOff()) {
+      // The retry may already have reported an empty queue when this event arrives.
+      if (this.executingCallback) {
+        this.flushRequestedDuringRetry = true;
+      }
       Logger.debugLog(`Backing off, not flushing`);
       return;
     }
@@ -156,12 +161,16 @@ export class FlushManager {
     try {
       const queueEmpty = await callbackPromise;
       this.reset();
+      if (!queueEmpty || this.flushRequestedDuringRetry) {
+        this.schedule();
+      }
       return queueEmpty;
     } catch {
       this.backoff();
       return true; // Treat error as "stop draining" to avoid infinite retry in flushUntilDrain
     } finally {
       this.executingCallback = false;
+      this.flushRequestedDuringRetry = false;
       this.currentFlushPromise = null;
     }
   }

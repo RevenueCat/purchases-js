@@ -310,10 +310,6 @@ export default class EventsTracker implements IEventsTracker {
         Logger.debugLog(`[EventsTracker] Flush response: ${response.status}`);
         if (response.status === 200 || response.status === 201) {
           this.eventsQueue.splice(0, eventsToFlush.length);
-
-          if (this.eventsQueue.length > 0) {
-            this.flushManager.schedule();
-          }
           return this.eventsQueue.length === 0;
         }
         Logger.debugLog("Events failed to flush due to server error");

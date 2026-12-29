@@ -122,6 +122,51 @@ describe("FlushManager", () => {
     expect(callbackSpy).toHaveBeenCalledTimes(4);
   });
 
+  test("keeps a flush requested after a retry reports an empty queue but before backoff resets", async () => {
+    const retry = deferred<boolean>();
+    callbackSpy
+      .mockRejectedValueOnce(new Error("First attempt failed"))
+      .mockReturnValueOnce(retry.promise);
+
+    flushManager.tryFlush();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(callbackSpy).toHaveBeenCalledTimes(2);
+
+    // A new event arrives before the manager resumes from awaiting the retry.
+    retry.resolve(true);
+    flushManager.tryFlush();
+    await vi.advanceTimersByTimeAsync(999);
+    expect(callbackSpy).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(callbackSpy).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(callbackSpy).toHaveBeenCalledTimes(3);
+  });
+
+  test("a flush requested during a failed retry preserves backoff and causes no extra flush after recovery", async () => {
+    callbackSpy
+      .mockRejectedValueOnce(new Error("First attempt failed"))
+      .mockImplementationOnce(async () => {
+        flushManager.tryFlush();
+        throw new Error("Retry failed");
+      });
+
+    flushManager.tryFlush();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(callbackSpy).toHaveBeenCalledTimes(2);
+
+    // The next attempt must wait for the doubled delay.
+    await vi.advanceTimersByTimeAsync(1_999);
+    expect(callbackSpy).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(callbackSpy).toHaveBeenCalledTimes(3);
+
+    // The successful attempt drained the queue, including the new event.
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(callbackSpy).toHaveBeenCalledTimes(3);
+  });
+
   test("adds jitter to the delay", async () => {
     const mathRandomSpy = vi.spyOn(Math, "random").mockReturnValue(1);
 

@@ -723,6 +723,39 @@ describe("EventsTracker", (test) => {
     expect(APIPostRequest).toHaveBeenCalledTimes(3);
   });
 
+  test<EventsTrackerFixtures>("flushes events tracked during a successful retry", async ({
+    eventsTracker,
+  }) => {
+    type EventsBody = { events: { event_name: string }[] };
+    const batches: string[][] = [];
+    server.use(
+      http.post<Record<string, never>, EventsBody>(
+        eventsURL,
+        async ({ request }) => {
+          const { events } = await request.json();
+          batches.push(events.map((event) => event.event_name));
+          if (batches.length === 1) {
+            return new HttpResponse(null, { status: 500 });
+          }
+          if (batches.length === 2) {
+            eventsTracker.trackExternalEvent({
+              eventName: "second",
+              source: "sdk",
+            });
+          }
+          return new HttpResponse(null, { status: 201 });
+        },
+      ),
+    );
+
+    eventsTracker.trackExternalEvent({ eventName: "first", source: "sdk" });
+    await vi.advanceTimersByTimeAsync(2_000 * MAX_JITTER_MULTIPLIER);
+    expect(batches).toEqual([["first"], ["first"]]);
+
+    await vi.advanceTimersByTimeAsync(2_000 * MAX_JITTER_MULTIPLIER);
+    expect(batches).toEqual([["first"], ["first"], ["second"]]);
+  });
+
   test<EventsTrackerFixtures>("maintains event ordering after failed flush", async ({
     eventsTracker,
   }) => {
