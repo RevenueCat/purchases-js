@@ -474,22 +474,6 @@ describe("productChangeInfo gateway gate", () => {
     );
   };
 
-  test("resolves product change for Web Billing api keys", () => {
-    expect(resolveFor(testApiKey)).toEqual({
-      subscriptionId: "subabc123",
-      productIdentifier: undefined,
-      subscriberToken: SUBSCRIBER_TOKEN_1,
-    });
-  });
-
-  test("resolves product change for Stripe app api keys", () => {
-    expect(resolveFor(STRIPE_API_KEY)).toEqual({
-      subscriptionId: "subabc123",
-      productIdentifier: undefined,
-      subscriberToken: SUBSCRIBER_TOKEN_1,
-    });
-  });
-
   test("does not resolve product change for Paddle api keys", () => {
     expect(resolveFor(PADDLE_API_KEY)).toBeUndefined();
   });

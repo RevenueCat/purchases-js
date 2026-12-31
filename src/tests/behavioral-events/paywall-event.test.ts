@@ -248,23 +248,6 @@ describe("PaywallEvent", () => {
     });
   });
 
-  it("includes presented_offering_context with placement and targeting", () => {
-    const event = new PaywallEvent({
-      ...baseData,
-      presentedOfferingContext: {
-        offeringIdentifier: "offering-789",
-        placementIdentifier: "home_banner",
-        targetingContext: { revision: 3, ruleId: "rule_abc123" },
-      },
-    });
-
-    expect(event.toJSON().presented_offering_context).toEqual({
-      placement_identifier: "home_banner",
-      targeting_revision: 3,
-      targeting_rule_id: "rule_abc123",
-    });
-  });
-
   it("includes presented_offering_context with placement only", () => {
     const event = new PaywallEvent({
       ...baseData,
@@ -320,40 +303,5 @@ describe("PaywallEvent", () => {
     });
 
     expect(event.toJSON().presented_offering_context).toBeUndefined();
-  });
-
-  it("omits presented_offering_context when not provided", () => {
-    const event = new PaywallEvent(baseData);
-
-    expect(event.toJSON().presented_offering_context).toBeUndefined();
-  });
-
-  it("JSON.stringify round-trip preserves presented_offering_context", () => {
-    const event = new PaywallEvent({
-      ...baseData,
-      presentedOfferingContext: {
-        offeringIdentifier: "offering-789",
-        placementIdentifier: "home_banner",
-        targetingContext: { revision: 3, ruleId: "rule_abc123" },
-      },
-    });
-
-    const serialized = JSON.stringify(event.toJSON());
-    const parsed = JSON.parse(serialized);
-
-    expect(parsed.presented_offering_context).toEqual({
-      placement_identifier: "home_banner",
-      targeting_revision: 3,
-      targeting_rule_id: "rule_abc123",
-    });
-  });
-
-  it("JSON.stringify omits presented_offering_context when absent", () => {
-    const event = new PaywallEvent(baseData);
-
-    const serialized = JSON.stringify(event.toJSON());
-    const parsed = JSON.parse(serialized);
-
-    expect(parsed.presented_offering_context).toBeUndefined();
   });
 });

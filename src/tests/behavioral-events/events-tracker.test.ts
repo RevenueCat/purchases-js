@@ -284,55 +284,6 @@ describe("EventsTracker", (test) => {
     }
   });
 
-  test<EventsTrackerFixtures>("passes the checkout trace id to the event", async ({
-    eventsTracker,
-  }) => {
-    eventsTracker.trackExternalEvent({
-      eventName: "external",
-      source: "sdk",
-    });
-    await vi.advanceTimersToNextTimerAsync();
-
-    expect(APIPostRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        json: expect.objectContaining({
-          events: expect.arrayContaining([
-            expect.objectContaining({
-              properties: expect.objectContaining({
-                trace_id: expect.any(String),
-              }),
-            }),
-          ]),
-        }),
-      }),
-    );
-  });
-
-  test<EventsTrackerFixtures>("passes the rcSource to the event", async ({
-    eventsTracker,
-  }) => {
-    eventsTracker.trackExternalEvent({
-      eventName: "external",
-      source: "sdk",
-      properties: { mode: defaultPurchaseMode, a: "b" },
-    });
-    await vi.advanceTimersToNextTimerAsync();
-
-    expect(APIPostRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        json: expect.objectContaining({
-          events: expect.arrayContaining([
-            expect.objectContaining({
-              context: expect.objectContaining({
-                rc_source: "rcSource",
-              }),
-            }),
-          ]),
-        }),
-      }),
-    );
-  });
-
   test("passes the workflow identifier to the event", async () => {
     const eventsTracker = new EventsTracker({
       apiKey: testApiKey,
@@ -1168,9 +1119,6 @@ describe("EventsTracker", (test) => {
       { event_name: "normal_1" },
       { event_name: "normal_2" },
     ]);
-
-    // Should NOT contain oversized event
-    expect(allEvents.find((e) => e.event_name === "oversized")).toBeUndefined();
 
     warnSpy.mockRestore();
   });

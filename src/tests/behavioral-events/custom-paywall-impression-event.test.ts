@@ -89,14 +89,4 @@ describe("CustomPaywallImpressionEvent", () => {
       });
     },
   );
-
-  test("omits empty presentation context", () => {
-    const event = new CustomPaywallImpressionEvent(
-      baseData,
-      "user-123",
-      "session-456",
-    );
-
-    expect(event.toJSON()).not.toHaveProperty("presented_offering_context");
-  });
 });

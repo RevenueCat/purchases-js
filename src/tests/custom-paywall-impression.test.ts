@@ -10,32 +10,33 @@ describe("Purchases.trackCustomPaywallImpression", () => {
     Purchases.getSharedInstance().close();
   });
 
+  const offering = buildOffering([createMonthlyPackageMock()]);
+  const offeringWithContext = {
+    ...offering,
+    identifier: "placement-offering",
+    availablePackages: offering.availablePackages.map((pkg) => {
+      const product = {
+        ...pkg.product,
+        presentedOfferingContext: {
+          offeringIdentifier: "placement-offering",
+          placementIdentifier: "home_banner",
+          targetingContext: { revision: 3, ruleId: "rule_abc123" },
+        },
+      };
+      return {
+        ...pkg,
+        product,
+        webBillingProduct: product,
+      };
+    }),
+  };
+
   test("uses the offering passed by the caller", () => {
     const purchases = configurePurchases();
     const trackEvent = vi.spyOn(
       purchases["eventsTracker"],
       "trackCustomPaywallImpression",
     );
-    const offering = buildOffering([createMonthlyPackageMock()]);
-    const offeringWithContext = {
-      ...offering,
-      identifier: "placement-offering",
-      availablePackages: offering.availablePackages.map((pkg) => {
-        const product = {
-          ...pkg.product,
-          presentedOfferingContext: {
-            offeringIdentifier: "placement-offering",
-            placementIdentifier: "home_banner",
-            targetingContext: { revision: 3, ruleId: "rule_abc123" },
-          },
-        };
-        return {
-          ...pkg,
-          product,
-          webBillingProduct: product,
-        };
-      }),
-    };
 
     purchases.trackCustomPaywallImpression({
       paywallId: "custom-paywall",
@@ -57,26 +58,6 @@ describe("Purchases.trackCustomPaywallImpression", () => {
       purchases["eventsTracker"],
       "trackCustomPaywallImpression",
     );
-    const offering = buildOffering([createMonthlyPackageMock()]);
-    const offeringWithContext = {
-      ...offering,
-      identifier: "placement-offering",
-      availablePackages: offering.availablePackages.map((pkg) => {
-        const product = {
-          ...pkg.product,
-          presentedOfferingContext: {
-            offeringIdentifier: "placement-offering",
-            placementIdentifier: "home_banner",
-            targetingContext: { revision: 3, ruleId: "rule_abc123" },
-          },
-        };
-        return {
-          ...pkg,
-          product,
-          webBillingProduct: product,
-        };
-      }),
-    };
 
     purchases.trackCustomPaywallImpression({ offering: offeringWithContext });
 

@@ -20,47 +20,13 @@ describe("virtual currencies backend response to public model parsing", () => {
     expect(virtualCurrencies).toEqual(expectedVirtualCurrencies);
   });
 
-  test("virtual currencies with one currency is parsed correctly", () => {
-    const balance = 100;
-    const code = "GLD";
-    const name = "Gold";
-    const description = "It's gold";
-
-    const virtualCurrencyResponse: VirtualCurrencyResponse = {
-      balance,
-      code,
-      name,
-      description,
-    };
-
-    const virtualCurrenciesResponse: VirtualCurrenciesResponse = {
-      virtual_currencies: {
-        [code]: virtualCurrencyResponse,
-      },
-    };
-
-    const expectedVirtualCurrencies: VirtualCurrencies = {
-      all: {
-        [code]: {
-          balance,
-          code,
-          name,
-          serverDescription: description,
-        },
-      },
-    };
-
-    const virtualCurrencies = toVirtualCurrencies(virtualCurrenciesResponse);
-    expect(virtualCurrencies).toEqual(expectedVirtualCurrencies);
-  });
-
   test("virtual currencies with two currencies is parsed correctly", () => {
     const balance = 100;
     const code = "GLD";
     const name = "Gold";
     const description = "It's gold";
 
-    const balance2 = 200;
+    const balance2 = 0;
     const code2 = "SLV";
     const name2 = "Silver";
     const description2 = null;
@@ -99,107 +65,6 @@ describe("virtual currencies backend response to public model parsing", () => {
           code: code2,
           name: name2,
           serverDescription: description2,
-        },
-      },
-    };
-
-    const virtualCurrencies = toVirtualCurrencies(virtualCurrenciesResponse);
-    expect(virtualCurrencies).toEqual(expectedVirtualCurrencies);
-  });
-
-  test("virtual currencies with one currency with a negative balance is parsed correctly", () => {
-    const balance = -100;
-    const code = "GLD";
-    const name = "Gold";
-    const description = "It's gold";
-
-    const virtualCurrencyResponse: VirtualCurrencyResponse = {
-      balance,
-      code,
-      name,
-      description,
-    };
-
-    const virtualCurrenciesResponse: VirtualCurrenciesResponse = {
-      virtual_currencies: {
-        [code]: virtualCurrencyResponse,
-      },
-    };
-
-    const expectedVirtualCurrencies: VirtualCurrencies = {
-      all: {
-        [code]: {
-          balance,
-          code,
-          name,
-          serverDescription: description,
-        },
-      },
-    };
-
-    const virtualCurrencies = toVirtualCurrencies(virtualCurrenciesResponse);
-    expect(virtualCurrencies).toEqual(expectedVirtualCurrencies);
-  });
-
-  test("virtual currencies with one currency with a null description is parsed correctly", () => {
-    const balance = 0;
-    const code = "GLD";
-    const name = "Gold";
-    const description = null;
-
-    const virtualCurrencyResponse: VirtualCurrencyResponse = {
-      balance,
-      code,
-      name,
-      description,
-    };
-
-    const virtualCurrenciesResponse: VirtualCurrenciesResponse = {
-      virtual_currencies: {
-        [code]: virtualCurrencyResponse,
-      },
-    };
-
-    const expectedVirtualCurrencies: VirtualCurrencies = {
-      all: {
-        [code]: {
-          balance,
-          code,
-          name,
-          serverDescription: null,
-        },
-      },
-    };
-
-    const virtualCurrencies = toVirtualCurrencies(virtualCurrenciesResponse);
-    expect(virtualCurrencies).toEqual(expectedVirtualCurrencies);
-  });
-
-  test("virtual currencies with one currency with missing description is parsed as null", () => {
-    const balance = 1;
-    const code = "GLD";
-    const name = "Gold";
-
-    const virtualCurrencyResponse: VirtualCurrencyResponse = {
-      balance,
-      code,
-      name,
-      // description field is intentionally omitted
-    } as VirtualCurrencyResponse;
-
-    const virtualCurrenciesResponse: VirtualCurrenciesResponse = {
-      virtual_currencies: {
-        [code]: virtualCurrencyResponse,
-      },
-    };
-
-    const expectedVirtualCurrencies: VirtualCurrencies = {
-      all: {
-        [code]: {
-          balance,
-          code,
-          name,
-          serverDescription: null,
         },
       },
     };

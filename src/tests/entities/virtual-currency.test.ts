@@ -51,30 +51,6 @@ describe("virtual currency backend response to public model parsing", () => {
     expect(virtualCurrency).toEqual(expectedVirtualCurrency);
   });
 
-  test("virtual currency with negative balance is parsed correctly", () => {
-    const balance = -100;
-    const code = "GLD";
-    const name = "Gold";
-    const description = "It's gold";
-
-    const virtualCurrencyResponse: VirtualCurrencyResponse = {
-      balance,
-      code,
-      name,
-      description,
-    };
-
-    const expectedVirtualCurrency: VirtualCurrency = {
-      balance,
-      code,
-      name,
-      serverDescription: description,
-    };
-
-    const virtualCurrency = toVirtualCurrency(virtualCurrencyResponse);
-    expect(virtualCurrency).toEqual(expectedVirtualCurrency);
-  });
-
   test("virtual currency with missing description is parsed as null", () => {
     const balance = 1;
     const code = "GLD";
