@@ -1,3 +1,18 @@
+<script module lang="ts">
+  // Stripe.js allows one Embedded Checkout per page. If the host removes our
+  // element from the DOM, onDestroy never runs, so keep a way to release it.
+  let activeCheckout: {
+    container: HTMLElement;
+    release: () => void;
+  } | null = null;
+
+  const releaseDetachedCheckout = () => {
+    if (activeCheckout && !activeCheckout.container.isConnected) {
+      activeCheckout.release();
+    }
+  };
+</script>
+
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import type { StripeBillingParams } from "../../networking/responses/checkout-start-response";
@@ -36,10 +51,22 @@
     }
   }
 
+  const destroyCheckout = () => {
+    if (activeCheckout?.release === destroyCheckout) {
+      activeCheckout = null;
+    }
+    if (embeddedCheckout) {
+      embeddedCheckout.destroy();
+      embeddedCheckout = null;
+    }
+  };
+
   onMount(async () => {
     try {
       const publishableApiKey = stripeBillingParams.publishable_api_key;
       const stripeAccountId = stripeBillingParams.stripe_account_id;
+
+      releaseDetachedCheckout();
 
       const { embeddedCheckout: checkout } =
         await StripeService.initializeStripeCheckout(
@@ -53,6 +80,10 @@
 
       if (checkoutContainer) {
         checkout.mount(checkoutContainer);
+        activeCheckout = {
+          container: checkoutContainer,
+          release: destroyCheckout,
+        };
       }
     } catch (error) {
       onError(
@@ -69,12 +100,7 @@
     }
   });
 
-  onDestroy(() => {
-    if (embeddedCheckout) {
-      embeddedCheckout.destroy();
-      embeddedCheckout = null;
-    }
-  });
+  onDestroy(destroyCheckout);
 </script>
 
 <div class="stripe-checkout-container" data-testid="stripe-checkout-container">
